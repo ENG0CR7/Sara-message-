@@ -3,69 +3,150 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>💌 رسالة حب</title>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700&family=Tajawal:wght@400;500;700&family=Reem+Kufi:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700&family=Tajawal:wght@400;500;700;800&family=Reem+Kufi:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <style>
-:root{--bg-base:#231f26;--bg-rgb:35,31,38;--gold:#c9b59c;--gold-rgb:201,181,156;--gold-light:#e2ceb5;--rose:#b8929e;--rose-rgb:184,146,158;--rose-light:#e0bac6;--rose-dark:#86606c;--rose-dark-rgb:134,96,108;--text:#ede7e3;--text-rgb:237,231,227;--text-dim:#b1aba7;--card-bg:rgba(55,51,58,.88);--card-border:rgba(201,181,156,.24);--input-bg:rgba(65,61,68,.55);--input-bg-focus:rgba(80,76,83,.75);--input-border:rgba(201,181,156,.28);--error:#e8a8b0;--font-main:'Cairo',Tahoma,sans-serif;--font-title:'Cairo',Tahoma,sans-serif;--font-body:'Cairo',Tahoma,sans-serif;--card-radius:28px;--card-pad:32px 26px;--card-max:620px;--btn-radius:14px;--input-radius:14px;--card-shadow:0 30px 80px rgba(0,0,0,.55),0 0 80px rgba(var(--gold-rgb),.08),inset 0 1px 0 rgba(255,255,255,.04);--user-bg:none;}
+/* ================= TOKENS ================= */
+:root{
+  --bg-base:#0a0a0a;--bg-rgb:10,10,10;
+  --gold:#c0c0c0;--gold-rgb:192,192,192;--gold-light:#e0e0e0;
+  --rose:#d4af37;--rose-rgb:212,175,55;--rose-light:#f0d67a;
+  --rose-dark:#8a6f1e;--rose-dark-rgb:138,111,30;
+  --text:#f0f0f0;--text-rgb:240,240,240;--text-dim:#a0a0a0;
+  --card-bg:rgba(22,20,22,.95);
+  --card-border:rgba(192,192,192,.3);
+  --input-bg:rgba(20,18,20,.6);
+  --input-bg-focus:rgba(20,18,20,.8);
+  --input-border:rgba(192,192,192,.15);
+  --error:#e8a8b0;
+  --font-main:'Cairo',Tahoma,sans-serif;
+  --font-title:'Reem Kufi',serif;
+  --font-body:'Cairo',Tahoma,sans-serif;
+  --card-radius:2px;
+  --card-pad:46px 34px;
+  --card-max:640px;
+  --btn-radius:2px;
+  --input-radius:2px;
+  --card-shadow:0 40px 100px rgba(0,0,0,.85),inset 0 0 80px rgba(212,175,55,.04);
+  --user-bg:none;
+}
 *{margin:0;padding:0;box-sizing:border-box;}
 html,body{height:100%;}
-body{font-family:var(--font-main);background-color:var(--bg-base);color:var(--text);min-height:100vh;overflow-x:hidden;background-image:var(--user-bg);background-size:cover;background-position:center;background-attachment:fixed;transition:background-color .5s ease,color .4s ease;}
+body{
+  font-family:var(--font-main);background-color:var(--bg-base);color:var(--text);
+  min-height:100vh;overflow-x:hidden;
+  background-image:var(--user-bg);
+  background-size:cover;background-position:center;background-attachment:fixed;
+  transition:background-color .5s ease,color .4s ease;
+}
 #deco{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
-#deco.vignette{background:radial-gradient(ellipse at center,transparent 30%,rgba(0,0,0,.88) 100%);}
 #app{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;position:relative;z-index:1;}
-.star{position:absolute;color:#fff;opacity:.7;animation:twinkle 3s infinite ease-in-out;}
+
+/* deco animations */
+.star{position:absolute;opacity:.7;animation:twinkle 3s infinite ease-in-out;}
 @keyframes twinkle{0%,100%{opacity:.15;}50%{opacity:1;}}
-.sparkle{position:absolute;color:#e5c158;animation:twinkle 2.4s infinite;text-shadow:0 0 12px #e5c158;}
+.sparkle{position:absolute;animation:twinkle 2.4s infinite;text-shadow:0 0 12px currentColor;}
 .float-item{position:absolute;bottom:-50px;opacity:0;animation:floatUpDeco 9s linear infinite;}
 @keyframes floatUpDeco{0%{transform:translateY(0) rotate(0deg);opacity:0;}10%{opacity:.75;}90%{opacity:.75;}100%{transform:translateY(-115vh) rotate(360deg);opacity:0;}}
-body.cinematic-bars::before,body.cinematic-bars::after{content:'';position:fixed;left:0;right:0;height:7vh;background:#000;z-index:2;pointer-events:none;}
-body.cinematic-bars::before{top:0;}
-body.cinematic-bars::after{bottom:0;}
-body.cinematic-bars #app{padding-top:11vh;padding-bottom:11vh;}
-.card{width:100%;max-width:var(--card-max);background:var(--card-bg);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid var(--card-border);border-radius:var(--card-radius);padding:var(--card-pad);box-shadow:var(--card-shadow);position:relative;z-index:1;animation:cardIn .8s cubic-bezier(.22,1,.36,1) both;}
+
+/* ================= BASE COMPONENTS ================= */
+.card{
+  width:100%;max-width:var(--card-max);
+  background:var(--card-bg);
+  backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+  border:1px solid var(--card-border);
+  border-radius:var(--card-radius);
+  padding:var(--card-pad);
+  box-shadow:var(--card-shadow);
+  position:relative;z-index:1;
+  animation:cardIn .8s cubic-bezier(.22,1,.36,1) both;
+}
 @keyframes cardIn{from{opacity:0;transform:translateY(30px) scale(.97);}to{opacity:1;transform:translateY(0) scale(1);}}
-.card::before{content:'';position:absolute;top:0;right:0;left:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),var(--gold-light),var(--gold),transparent);border-radius:var(--card-radius) var(--card-radius) 0 0;}
+.card::before{
+  content:'';position:absolute;top:0;right:0;left:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold),var(--gold-light),var(--gold),transparent);
+  border-radius:var(--card-radius) var(--card-radius) 0 0;
+}
+
 .header{text-align:center;margin-bottom:22px;}
 .heart{font-size:1.9rem;display:inline-block;animation:beat 1.8s infinite;filter:drop-shadow(0 0 16px rgba(var(--gold-rgb),.7));}
 @keyframes beat{0%,100%{transform:scale(1);}12%{transform:scale(1.18);}24%{transform:scale(1);}36%{transform:scale(1.1);}48%{transform:scale(1);}}
 .header h1{font-family:var(--font-title);font-size:2.2rem;font-weight:700;margin-top:4px;color:var(--text);line-height:1.3;display:inline-block;}
 .sub{color:var(--gold);font-size:.82rem;margin-top:8px;letter-spacing:2px;font-weight:400;}
+
 .progress{display:flex;gap:8px;justify-content:center;margin-bottom:22px;height:10px;}
 .dot{width:8px;height:8px;border-radius:50%;background:rgba(var(--gold-rgb),.18);transition:.35s cubic-bezier(.22,1,.36,1);}
 .dot.done{background:var(--rose);box-shadow:0 0 10px rgba(var(--rose-rgb),.6);}
 .dot.active{background:var(--gold);width:28px;border-radius:5px;box-shadow:0 0 16px rgba(var(--gold-rgb),.9),0 0 4px rgba(var(--gold-rgb),1);}
+
 .content{min-height:280px;transition:opacity .28s ease;}
 .fade-up{animation:fadeUp .5s cubic-bezier(.22,1,.36,1) both;}
 @keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+
 .para-text{font-family:var(--font-body);font-size:1.25rem;line-height:2;text-align:center;white-space:pre-line;padding:6px 4px;min-height:1.4em;color:var(--text);font-weight:400;}
-.cursor{display:inline-block;width:2px;height:1.1em;vertical-align:middle;margin-right:2px;background:linear-gradient(to bottom,var(--gold),var(--gold-light));animation:blink 1s infinite;box-shadow:0 0 8px rgba(var(--gold-rgb),.8);border-radius:2px;}
+.cursor{
+  display:inline-block;width:2px;height:1.1em;vertical-align:middle;margin-right:2px;
+  background:linear-gradient(to bottom,var(--gold),var(--gold-light));
+  animation:blink 1s infinite;box-shadow:0 0 8px rgba(var(--gold-rgb),.8);border-radius:2px;
+}
 @keyframes blink{0%,50%{opacity:1;}51%,100%{opacity:0;}}
-.skip-btn{display:block;margin:16px auto 0;padding:8px 18px;border-radius:50px;border:1px solid var(--input-border);background:rgba(var(--gold-rgb),.08);color:var(--gold-light);font-family:inherit;font-size:.83rem;cursor:pointer;transition:.25s;}
+
+.skip-btn{
+  display:block;margin:16px auto 0;padding:8px 18px;border-radius:50px;
+  border:1px solid var(--input-border);background:rgba(var(--gold-rgb),.08);
+  color:var(--gold-light);font-family:inherit;font-size:.83rem;cursor:pointer;transition:.25s;
+}
 .skip-btn:hover{background:rgba(var(--gold-rgb),.18);border-color:var(--gold);}
 .skip-btn:disabled{opacity:.5;cursor:not-allowed;}
+
 .input-form{margin-top:24px;}
 .input-prompt{font-size:.95rem;color:var(--gold-light);text-align:center;margin-bottom:12px;line-height:1.7;font-weight:400;}
-.question-box{background:linear-gradient(135deg,rgba(var(--gold-rgb),.1),rgba(var(--rose-rgb),.06));border:1px solid rgba(var(--gold-rgb),.28);border-radius:16px;padding:16px 18px;margin-bottom:14px;text-align:center;position:relative;animation:fadeUp .5s .1s cubic-bezier(.22,1,.36,1) both;}
+.question-box{
+  background:linear-gradient(135deg,rgba(var(--gold-rgb),.1),rgba(var(--rose-rgb),.06));
+  border:1px solid rgba(var(--gold-rgb),.28);border-radius:16px;
+  padding:16px 18px;margin-bottom:14px;text-align:center;position:relative;
+  animation:fadeUp .5s .1s cubic-bezier(.22,1,.36,1) both;
+}
 .question-box::before{content:'❓';position:absolute;top:-12px;right:14px;background:var(--bg-base);padding:0 8px;font-size:1rem;border-radius:50%;}
 .question-label{font-size:.75rem;color:var(--gold);margin-bottom:8px;letter-spacing:1.5px;font-weight:600;}
 .question-text{font-family:var(--font-body);font-size:1.1rem;color:var(--gold-light);line-height:1.85;white-space:pre-line;}
-.input-box{width:100%;font-family:var(--font-body);font-size:1rem;line-height:1.8;padding:14px 16px;border-radius:var(--input-radius);border:1.5px solid var(--input-border);background:var(--input-bg);color:var(--text);resize:vertical;min-height:80px;outline:none;transition:.25s;}
+
+.input-box{
+  width:100%;font-family:var(--font-body);font-size:1rem;line-height:1.8;
+  padding:14px 16px;border-radius:var(--input-radius);
+  border:1.5px solid var(--input-border);background:var(--input-bg);color:var(--text);
+  resize:vertical;min-height:80px;outline:none;transition:.25s;
+}
 .input-box:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(var(--gold-rgb),.15);background:var(--input-bg-focus);}
 .input-box::placeholder{color:rgba(var(--text-rgb),.45);}
-.submit-btn{margin-top:12px;width:100%;font-family:inherit;font-size:1.05rem;font-weight:700;padding:14px;border-radius:var(--btn-radius);border:none;cursor:pointer;background:linear-gradient(135deg,var(--rose-dark),var(--rose));color:#fff;box-shadow:0 10px 30px rgba(var(--rose-dark-rgb),.45);transition:.25s cubic-bezier(.22,1,.36,1);letter-spacing:.5px;}
+
+.submit-btn{
+  margin-top:12px;width:100%;font-family:inherit;font-size:1.05rem;font-weight:700;
+  padding:14px;border-radius:var(--btn-radius);border:none;cursor:pointer;
+  background:linear-gradient(135deg,var(--rose-dark),var(--rose));color:#fff;
+  box-shadow:0 10px 30px rgba(var(--rose-dark-rgb),.45);
+  transition:.25s cubic-bezier(.22,1,.36,1);letter-spacing:.5px;
+}
 .submit-btn:hover{transform:translateY(-2px);box-shadow:0 14px 40px rgba(var(--rose-dark-rgb),.6);filter:brightness(1.08);}
 .submit-btn:active{transform:translateY(0) scale(.99);}
 .submit-btn:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+
 .error-msg{color:var(--error);font-size:.9rem;text-align:center;margin-top:8px;min-height:0;opacity:0;transition:.3s;}
 .error-msg.show{opacity:1;}
+
 .final-icon{font-size:2.6rem;margin-bottom:8px;display:inline-block;animation:beat 1.8s infinite;filter:drop-shadow(0 0 16px rgba(var(--gold-rgb),.7));}
 .final-box{text-align:center;}
 .final-box h2{font-family:var(--font-title);font-size:1.6rem;margin-bottom:10px;line-height:1.5;color:var(--text);}
+
 .email-status{font-size:.85rem;margin:12px auto;text-align:center;min-height:1.2em;color:var(--text-dim);transition:.3s;max-width:400px;}
 .email-status.sending{color:var(--gold-light);}
 .email-status.success{color:#8bc34a;}
 .email-status.error{color:var(--error);}
+
 .answers-recap{margin:18px 0;padding:18px;background:rgba(var(--gold-rgb),.05);border:1px solid rgba(var(--gold-rgb),.2);border-radius:16px;text-align:right;animation:fadeUp .5s cubic-bezier(.22,1,.36,1) both;}
 .answers-recap h3{font-family:var(--font-title);font-size:1.15rem;color:var(--gold-light);margin-bottom:14px;text-align:center;letter-spacing:.5px;}
 .answer-item{padding:12px 14px;background:rgba(var(--bg-rgb),.55);border-radius:12px;margin-bottom:10px;border-right:3px solid var(--gold);transition:.25s;}
@@ -74,18 +155,27 @@ body.cinematic-bars #app{padding-top:11vh;padding-bottom:11vh;}
 .answer-q{font-size:.82rem;color:var(--gold);margin-bottom:6px;font-weight:600;line-height:1.6;font-family:var(--font-body);}
 .answer-q::before{content:'💬 ';opacity:.8;}
 .answer-a{font-family:var(--font-body);font-size:1.05rem;color:var(--text);line-height:1.75;white-space:pre-line;word-break:break-word;}
+
 .reply-card{margin:16px 0;padding:20px;background:linear-gradient(135deg,rgba(var(--rose-dark-rgb),.28),rgba(var(--gold-rgb),.12));border:1px solid var(--card-border);border-radius:18px;text-align:right;}
 .reply-text{font-family:var(--font-body);font-size:1.1rem;line-height:2;white-space:pre-line;word-break:break-word;color:var(--text);}
 .reply-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;}
 .reply-actions button{flex:1;min-width:130px;font-family:inherit;font-size:.93rem;padding:12px;border-radius:12px;cursor:pointer;transition:.25s;border:1.5px solid var(--input-border);background:var(--input-bg);color:var(--text);}
 .reply-actions button:hover{background:rgba(var(--gold-rgb),.18);border-color:var(--gold);transform:translateY(-1px);}
 .wa-btn{background:rgba(37,211,102,.15)!important;border-color:rgba(37,211,102,.35)!important;color:#fff!important;}
-.audio-ctrl{position:fixed;bottom:20px;left:20px;width:48px;height:48px;border-radius:50%;background:rgba(var(--rose-dark-rgb),.4);border:1px solid var(--card-border);color:var(--gold-light);font-size:1.25rem;cursor:pointer;display:none;align-items:center;justify-content:center;z-index:5;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:.25s;box-shadow:0 6px 20px rgba(0,0,0,.5);}
+
+.audio-ctrl{
+  position:fixed;bottom:20px;left:20px;width:48px;height:48px;border-radius:50%;
+  background:rgba(var(--rose-dark-rgb),.4);border:1px solid var(--card-border);color:var(--gold-light);
+  font-size:1.25rem;cursor:pointer;display:none;align-items:center;justify-content:center;z-index:5;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:.25s;box-shadow:0 6px 20px rgba(0,0,0,.5);
+}
 .audio-ctrl.show{display:flex;}
 .audio-ctrl:hover{background:rgba(var(--rose-dark-rgb),.65);transform:scale(1.08);border-color:var(--gold);}
+
 .password-box{margin-top:24px;text-align:center;}
 .password-prompt{font-family:var(--font-body);font-size:1.1rem;color:var(--gold-light);margin-bottom:18px;line-height:1.8;}
 .password-box .input-box{text-align:center;font-size:1.15rem;letter-spacing:2px;min-height:60px;}
+
 .countdown-box{text-align:center;padding:14px 4px;}
 .countdown-title{font-family:var(--font-title);font-size:1.6rem;color:var(--gold-light);margin-bottom:24px;line-height:1.5;}
 .countdown-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:24px;}
@@ -93,6 +183,7 @@ body.cinematic-bars #app{padding-top:11vh;padding-bottom:11vh;}
 .countdown-num{font-family:var(--font-title);font-size:2.1rem;font-weight:700;color:var(--gold-light);line-height:1.2;font-variant-numeric:tabular-nums;text-shadow:0 0 18px rgba(var(--gold-rgb),.45);}
 .countdown-unit{font-size:.75rem;color:var(--text-dim);margin-top:4px;letter-spacing:1px;}
 .countdown-msg{font-size:.95rem;color:var(--gold-light);line-height:1.8;opacity:.9;}
+
 .congrats-overlay{position:fixed;inset:0;background:radial-gradient(circle at center,rgba(var(--rose-dark-rgb),.25),rgba(var(--bg-rgb),.98));z-index:500;display:flex;align-items:center;justify-content:center;padding:20px;overflow:hidden;animation:congratsIn .6s cubic-bezier(.22,1,.36,1) both;}
 .congrats-overlay.fade-out{animation:congratsOut .5s ease both;}
 @keyframes congratsIn{from{opacity:0;}to{opacity:1;}}
@@ -105,117 +196,426 @@ body.cinematic-bars #app{padding-top:11vh;padding-bottom:11vh;}
 .congrats-hearts{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1;}
 .congrats-hearts span{position:absolute;bottom:0;font-size:1.8rem;opacity:0;animation:floatUp 7s ease-in infinite;filter:drop-shadow(0 0 10px rgba(var(--gold-rgb),.5));}
 @keyframes floatUp{0%{transform:translateY(110vh) rotate(0deg);opacity:0;}10%{opacity:.75;}90%{opacity:.75;}100%{transform:translateY(-25vh) rotate(360deg);opacity:0;}}
+
 .toast{position:fixed;bottom:20px;right:20px;padding:12px 20px;background:linear-gradient(135deg,var(--rose-dark),var(--rose));color:#fff;border-radius:12px;font-size:.9rem;z-index:600;opacity:0;transform:translateY(20px);transition:.3s cubic-bezier(.22,1,.36,1);box-shadow:0 10px 30px rgba(var(--rose-dark-rgb),.5);max-width:calc(100vw - 40px);}
 .toast.show{opacity:1;transform:translateY(0);}
+
 .welcome-box{text-align:center;padding:20px 6px;}
 .welcome-box p{font-family:var(--font-body);font-size:1.15rem;color:var(--text-dim);line-height:2;margin-bottom:24px;}
 .welcome-box button{max-width:280px;margin:0 auto;}
+
 .preview-bar{position:fixed;top:12px;left:12px;z-index:900;display:flex;gap:6px;flex-wrap:wrap;}
 .preview-bar button{padding:8px 12px;border-radius:10px;border:1px solid #c9b59c;background:rgba(20,18,24,.9);color:#e2ceb5;font-family:'Cairo',sans-serif;font-size:.78rem;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.5);}
 .preview-bar button:hover{background:#3a3340;}
-body[data-theme="classic"] .card::after{content:'❦';position:absolute;bottom:10px;left:16px;font-size:1rem;color:rgba(var(--gold-rgb),.35);pointer-events:none;}
-body[data-theme="romantic"]{--font-title:'Amiri',serif;--font-body:'Cairo',Tahoma,sans-serif;--card-radius:36px;--card-pad:36px 26px;}
-body[data-theme="romantic"] .card{border:1px solid rgba(255,255,255,.65);box-shadow:0 24px 70px rgba(180,90,120,.18),inset 0 1px 0 rgba(255,255,255,.8);}
-body[data-theme="romantic"] .card::before{height:6px;background:linear-gradient(90deg,transparent,var(--rose),transparent);border-radius:36px 36px 0 0;}
-body[data-theme="romantic"] .card::after{content:'❤';position:absolute;top:-16px;left:50%;transform:translateX(-50%);background:var(--bg-base);padding:0 12px;font-size:1.2rem;color:var(--rose);}
-body[data-theme="romantic"] .para-text{text-align:center;font-size:1.32rem;line-height:2.15;}
-body[data-theme="romantic"] .header h1{font-size:2.4rem;}
-body[data-theme="romantic"] .cursor{width:12px;height:12px;border-radius:50%;background:var(--rose);box-shadow:0 0 14px var(--rose);animation:beat 1.4s infinite;}
-body[data-theme="romantic"] .dot{width:10px;height:10px;}
-body[data-theme="romantic"] .submit-btn{border-radius:50px;}
-body[data-theme="romantic"] .question-box{border-radius:22px;background:rgba(var(--rose-rgb),.08);border-color:rgba(var(--rose-rgb),.35);}
-body[data-theme="romantic"] .question-box::before{content:'💗';background:var(--bg-base);}
-body[data-theme="modern"]{--font-title:'Tajawal',sans-serif;--font-body:'Tajawal',sans-serif;--card-max:760px;--card-pad:8px 0;--btn-radius:999px;--input-radius:16px;}
-body[data-theme="modern"] .card{background:transparent;border:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;}
-body[data-theme="modern"] .card::before,body[data-theme="modern"] .card::after{display:none;}
-body[data-theme="modern"] .header{text-align:right;margin-bottom:34px;}
-body[data-theme="modern"] .heart{display:none;}
-body[data-theme="modern"] .header h1{font-size:2.9rem;font-weight:800;letter-spacing:-1.5px;}
-body[data-theme="modern"] .sub{letter-spacing:4px;font-size:.68rem;text-transform:uppercase;}
-body[data-theme="modern"] .progress{justify-content:flex-start;gap:6px;height:4px;}
-body[data-theme="modern"] .dot{width:34px;height:3px;border-radius:2px;}
-body[data-theme="modern"] .dot.active{width:70px;height:3px;border-radius:2px;}
-body[data-theme="modern"] .para-text{text-align:right;font-size:1.38rem;line-height:1.95;font-weight:500;}
-body[data-theme="modern"] .cursor{width:3px;height:1.2em;border-radius:2px;background:var(--gold);box-shadow:none;}
-body[data-theme="modern"] .submit-btn{padding:17px;font-size:1.1rem;}
-body[data-theme="modern"] .question-box{border-radius:20px;text-align:right;border-width:0 3px 0 0;border-style:solid;border-color:var(--gold);}
-body[data-theme="modern"] .question-box::before{display:none;}
-body[data-theme="modern"] .answers-recap{border-radius:20px;}
-body[data-theme="night"]{--font-title:'Amiri',serif;--card-radius:20px;}
-body[data-theme="night"] .card{border:1px solid rgba(245,208,97,.35);box-shadow:0 0 120px rgba(245,208,97,.14),inset 0 0 90px rgba(60,80,180,.18);}
-body[data-theme="night"] .card::before{background:linear-gradient(90deg,transparent,#f5d061,#fff3b0,#f5d061,transparent);height:2px;box-shadow:0 0 22px #f5d061;}
-body[data-theme="night"] .heart{filter:drop-shadow(0 0 26px #f5d061);}
-body[data-theme="night"] .cursor{width:3px;background:#f5d061;box-shadow:0 0 14px #f5d061,0 0 4px #fff;}
-body[data-theme="night"] .dot{transform:rotate(45deg);border-radius:2px;}
-body[data-theme="night"] .dot.active{transform:rotate(45deg) scale(1.25);}
-body[data-theme="night"] .submit-btn{border-radius:12px;box-shadow:0 0 30px rgba(245,208,97,.35);}
-body[data-theme="night"] .countdown-item{box-shadow:0 0 30px rgba(245,208,97,.22);}
-body[data-theme="night"] .question-box{background:rgba(245,208,97,.06);border-color:rgba(245,208,97,.35);}
-body[data-theme="vintage"]{--font-title:'Amiri',serif;--font-body:'Amiri',serif;--card-radius:6px;--card-pad:36px 28px;}
-body[data-theme="vintage"] .card{border:2px double rgba(var(--gold-rgb),.6);box-shadow:0 20px 60px rgba(60,40,20,.35),inset 0 0 60px rgba(139,90,43,.14);}
-body[data-theme="vintage"] .card::before{content:'';position:absolute;top:10px;right:10px;bottom:10px;left:10px;height:auto;border:1px solid rgba(var(--gold-rgb),.3);border-radius:2px;background:none;pointer-events:none;}
-body[data-theme="vintage"] .card::after{content:'✦';position:absolute;bottom:16px;left:50%;transform:translateX(-50%);color:rgba(var(--gold-rgb),.55);font-size:.9rem;}
-body[data-theme="vintage"] .para-text{font-size:1.42rem;line-height:2.25;}
-body[data-theme="vintage"] .header h1{font-size:2.45rem;}
-body[data-theme="vintage"] .heart{animation:none;filter:none;}
-body[data-theme="vintage"] .cursor{width:2px;border-radius:0;background:var(--gold);box-shadow:none;animation:blink 1.2s infinite;}
-body[data-theme="vintage"] .dot{transform:rotate(45deg);border-radius:0;}
-body[data-theme="vintage"] .dot.active{transform:rotate(45deg) scale(1.3);border-radius:0;}
-body[data-theme="vintage"] .input-box{border-width:0 0 2px 0;border-radius:0;background:transparent;padding:12px 4px;}
-body[data-theme="vintage"] .submit-btn{border-radius:2px;background:var(--gold);color:var(--bg-base);box-shadow:none;}
-body[data-theme="vintage"] .question-box{border-radius:2px;border-style:dashed;background:transparent;}
-body[data-theme="minimal"]{--font-title:'Tajawal',sans-serif;--font-body:'Tajawal',sans-serif;--card-max:680px;--card-radius:0;--card-pad:40px 0;}
-body[data-theme="minimal"] .card{background:transparent;border:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;}
-body[data-theme="minimal"] .card::before,body[data-theme="minimal"] .card::after{display:none;}
-body[data-theme="minimal"] .heart{display:none;}
-body[data-theme="minimal"] .header{text-align:right;margin-bottom:40px;}
-body[data-theme="minimal"] .header h1{font-size:1.85rem;font-weight:600;}
-body[data-theme="minimal"] .sub{letter-spacing:5px;font-size:.64rem;}
-body[data-theme="minimal"] .progress{justify-content:flex-start;gap:4px;height:2px;}
-body[data-theme="minimal"] .dot{width:28px;height:2px;border-radius:0;}
-body[data-theme="minimal"] .dot.active{width:58px;height:2px;border-radius:0;background:var(--text);}
-body[data-theme="minimal"] .para-text{text-align:right;font-size:1.2rem;line-height:1.9;font-weight:400;}
-body[data-theme="minimal"] .cursor{display:none;}
-body[data-theme="minimal"] .input-box{border-width:0 0 1px 0;border-radius:0;background:transparent;padding:12px 0;}
-body[data-theme="minimal"] .submit-btn{background:var(--text);color:var(--bg-base);border-radius:0;box-shadow:none;}
-body[data-theme="minimal"] .question-box{background:transparent;border-width:0 3px 0 0;border-style:solid;border-color:var(--text);border-radius:0;text-align:right;}
-body[data-theme="minimal"] .question-box::before{display:none;}
-body[data-theme="minimal"] .countdown-item{background:transparent;border:1px solid var(--text);border-radius:0;box-shadow:none;}
-body[data-theme="minimal"] .countdown-num{color:var(--text);text-shadow:none;}
-body[data-theme="nature"]{--font-title:'Amiri',serif;--card-radius:120px 24px 120px 24px;--card-pad:40px 28px;}
-body[data-theme="nature"] .card{border:1px solid rgba(163,201,168,.4);box-shadow:0 24px 70px rgba(0,0,0,.45),0 0 70px rgba(107,158,120,.16);}
-body[data-theme="nature"] .card::before{height:3px;border-radius:120px 24px 0 0;background:linear-gradient(90deg,transparent,#6b9e78,#a3c9a8,#6b9e78,transparent);}
-body[data-theme="nature"] .cursor{width:10px;height:10px;border-radius:50% 0 50% 50%;background:#a3c9a8;box-shadow:0 0 10px #6b9e78;}
-body[data-theme="nature"] .dot.active{background:#a3c9a8;box-shadow:0 0 16px rgba(163,201,168,.85);}
-body[data-theme="nature"] .heart{filter:drop-shadow(0 0 16px rgba(163,201,168,.85));}
-body[data-theme="nature"] .question-box{border-radius:26px 6px 26px 6px;}
-body[data-theme="royal"]{--font-title:'Reem Kufi',sans-serif;--card-radius:14px;--card-pad:38px 26px;}
-body[data-theme="royal"] .card{border:2px solid rgba(229,193,88,.5);box-shadow:0 30px 90px rgba(0,0,0,.75),0 0 90px rgba(155,93,229,.2),inset 0 0 0 4px rgba(229,193,88,.08);}
-body[data-theme="royal"] .card::before{background:linear-gradient(90deg,transparent,#e5c158,#fff3c4,#e5c158,transparent);height:3px;box-shadow:0 0 22px rgba(229,193,88,.85);}
-body[data-theme="royal"] .card::after{content:'♛';position:absolute;top:-28px;left:50%;transform:translateX(-50%);background:var(--bg-base);padding:0 14px;font-size:1.7rem;color:#e5c158;text-shadow:0 0 18px #e5c158;}
-body[data-theme="royal"] .header h1{background:linear-gradient(135deg,#e5c158,#fff3c4,#e5c158);-webkit-background-clip:text;background-clip:text;color:transparent;}
-body[data-theme="royal"] .heart{filter:drop-shadow(0 0 22px rgba(229,193,88,.95));}
-body[data-theme="royal"] .cursor{width:12px;height:12px;background:transparent;box-shadow:none;position:relative;}
-body[data-theme="royal"] .cursor::after{content:'✦';position:absolute;inset:-4px;color:#e5c158;font-size:14px;line-height:1;text-shadow:0 0 12px #e5c158;animation:spinSlow 3s linear infinite;}
-@keyframes spinSlow{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
-body[data-theme="royal"] .dot{transform:rotate(45deg);border-radius:0;}
-body[data-theme="royal"] .countdown-item{border-color:rgba(229,193,88,.55);}
-body[data-theme="royal"] .submit-btn{background:linear-gradient(135deg,#8a6a1e,#e5c158);color:#1a0b28;}
-body[data-theme="cinematic"]{--font-title:'Reem Kufi',sans-serif;--card-max:920px;--card-pad:40px 26px;--card-radius:2px;}
-body[data-theme="cinematic"] .card{background:transparent;border:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;}
-body[data-theme="cinematic"] .card::before,body[data-theme="cinematic"] .card::after{display:none;}
-body[data-theme="cinematic"] .header h1{font-size:2.7rem;letter-spacing:5px;text-transform:uppercase;}
-body[data-theme="cinematic"] .sub{letter-spacing:6px;font-size:.66rem;text-transform:uppercase;}
-body[data-theme="cinematic"] .para-text{font-size:1.5rem;line-height:2.15;letter-spacing:1px;}
-body[data-theme="cinematic"] .cursor{width:2px;height:1.2em;background:#d4af37;box-shadow:0 0 14px #d4af37;}
-body[data-theme="cinematic"] .dot{width:16px;height:12px;border-radius:2px;}
-body[data-theme="cinematic"] .dot.active{width:44px;height:12px;border-radius:2px;}
-body[data-theme="cinematic"] .submit-btn{border-radius:2px;letter-spacing:2px;text-transform:uppercase;font-size:.95rem;}
-body[data-theme="cinematic"] .countdown-item{background:transparent;border:1px solid rgba(212,175,55,.35);border-radius:2px;}
-body[data-theme="cinematic"] .countdown-num{font-size:2.6rem;}
-body[data-theme="cinematic"] .question-box{border-radius:2px;background:rgba(212,175,55,.05);}
-body[data-theme="cinematic"] .input-box{border-radius:2px;background:rgba(255,255,255,.04);}
-@media(max-width:480px){.card{padding:26px 18px;}body[data-theme="modern"] .card,body[data-theme="minimal"] .card{padding:8px 0;}body[data-theme="cinematic"] .card{padding:30px 16px;}.header h1{font-size:1.8rem;}body[data-theme="modern"] .header h1{font-size:2.1rem;}body[data-theme="cinematic"] .header h1{font-size:1.9rem;letter-spacing:3px;}.para-text{font-size:1.15rem;line-height:1.95;}.question-text{font-size:1.02rem;}.congrats-text{font-size:1.55rem;}.congrats-icon{font-size:3.2rem;}.congrats-btn{font-size:1.05rem;padding:14px 40px;}.countdown-grid{grid-template-columns:repeat(2,1fr);}.countdown-num{font-size:1.9rem;}}
+
+/* =========================================================
+   THEME · DARK LUXURY  (أسود وفضي فخم)
+   ========================================================= */
+body[data-theme="darkluxury"]{
+  --font-title:'Reem Kufi',serif;--font-body:'Cairo',sans-serif;
+  --card-radius:2px;--card-pad:46px 34px;--card-max:640px;
+  --btn-radius:2px;--input-radius:2px;
+}
+body[data-theme="darkluxury"] .card{
+  background:linear-gradient(165deg,rgba(22,20,22,.96),rgba(8,7,8,.98));
+  border:1px solid rgba(192,192,192,.3);
+  box-shadow:0 40px 100px rgba(0,0,0,.85),inset 0 0 80px rgba(212,175,55,.04);
+}
+body[data-theme="darkluxury"] .card::before{
+  height:1px;background:linear-gradient(90deg,transparent,rgba(212,175,55,.65),transparent);
+  box-shadow:0 0 12px rgba(212,175,55,.3);
+}
+body[data-theme="darkluxury"] .card::after{
+  content:'✦';position:absolute;top:-8px;left:50%;transform:translateX(-50%);
+  background:var(--bg-base);padding:0 14px;color:rgba(212,175,55,.6);
+  font-size:.7rem;letter-spacing:6px;
+}
+body[data-theme="darkluxury"] .header{position:relative;padding:14px 0;margin-bottom:36px;}
+body[data-theme="darkluxury"] .heart{display:none;}
+body[data-theme="darkluxury"] .header h1{
+  font-size:2.2rem;font-weight:400;letter-spacing:10px;
+  color:#f0f0f0;text-shadow:0 0 40px rgba(212,175,55,.25);
+}
+body[data-theme="darkluxury"] .sub{
+  letter-spacing:7px;font-size:.66rem;color:#a0a0a0;
+  text-transform:uppercase;margin-top:14px;
+}
+body[data-theme="darkluxury"] .header::before,
+body[data-theme="darkluxury"] .header::after{
+  content:'';position:absolute;left:30%;right:30%;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(192,192,192,.55),transparent);
+}
+body[data-theme="darkluxury"] .header::before{top:0;}
+body[data-theme="darkluxury"] .header::after{bottom:0;}
+body[data-theme="darkluxury"] .progress{height:1px;gap:0;justify-content:flex-start;margin-bottom:30px;background:rgba(192,192,192,.1);}
+body[data-theme="darkluxury"] .dot{flex:1;height:1px;border-radius:0;background:transparent;box-shadow:none;}
+body[data-theme="darkluxury"] .dot.done{background:rgba(212,175,55,.4);}
+body[data-theme="darkluxury"] .dot.active{background:linear-gradient(90deg,rgba(212,175,55,.9),rgba(192,192,192,.9));height:2px;margin-top:-.5px;box-shadow:0 0 10px rgba(212,175,55,.5);width:auto;}
+body[data-theme="darkluxury"] .para-text{font-size:1.2rem;line-height:2.2;text-align:center;letter-spacing:.3px;color:#e0e0e0;}
+body[data-theme="darkluxury"] .cursor{width:1px;height:1.15em;background:#c0c0c0;box-shadow:0 0 8px rgba(212,175,55,.5);animation:blink 1.4s infinite;border-radius:0;}
+body[data-theme="darkluxury"] .submit-btn{background:transparent;color:#d4af37;border:1px solid rgba(212,175,55,.45);border-radius:2px;letter-spacing:4px;font-weight:400;text-transform:uppercase;font-size:.82rem;padding:16px;transition:.4s;}
+body[data-theme="darkluxury"] .submit-btn:hover{background:rgba(212,175,55,.08);border-color:#d4af37;box-shadow:0 0 30px rgba(212,175,55,.3);transform:none;}
+body[data-theme="darkluxury"] .question-box{background:transparent;border:none;border-right:1px solid rgba(212,175,55,.5);border-radius:0;padding:16px 22px 16px 6px;text-align:right;margin-bottom:18px;}
+body[data-theme="darkluxury"] .question-box::before{display:none;}
+body[data-theme="darkluxury"] .question-label{color:rgba(212,175,55,.85);letter-spacing:4px;font-size:.65rem;text-transform:uppercase;font-weight:400;margin-bottom:10px;}
+body[data-theme="darkluxury"] .question-text{font-family:var(--font-title);font-size:1.15rem;color:#e8e8e8;line-height:1.9;letter-spacing:.5px;}
+body[data-theme="darkluxury"] .input-box{background:rgba(20,18,20,.6);border:1px solid rgba(192,192,192,.15);border-radius:2px;color:#f0f0f0;}
+body[data-theme="darkluxury"] .input-box:focus{border-color:rgba(212,175,55,.6);box-shadow:0 0 0 3px rgba(212,175,55,.08);background:rgba(20,18,20,.8);}
+body[data-theme="darkluxury"] .skip-btn{border-radius:0;border-color:rgba(192,192,192,.2);letter-spacing:2px;font-size:.68rem;text-transform:uppercase;color:#a0a0a0;background:transparent;}
+body[data-theme="darkluxury"] .congrats-overlay{background:radial-gradient(circle at center,rgba(212,175,55,.08),rgba(5,5,5,.98));}
+body[data-theme="darkluxury"] .congrats-text{font-weight:400;letter-spacing:3px;color:#f0f0f0;}
+body[data-theme="darkluxury"] .congrats-btn{background:transparent;color:#d4af37;border:1px solid rgba(212,175,55,.5);border-radius:2px;letter-spacing:4px;text-transform:uppercase;font-size:.85rem;box-shadow:none;}
+
+/* =========================================================
+   THEME · PINTEREST AESTHETIC  (ناعم + ورق + لاصق)
+   ========================================================= */
+body[data-theme="pinterest"]{
+  --font-title:'Cairo',sans-serif;--font-body:'Cairo',sans-serif;
+  --card-radius:36px;--card-pad:44px 30px;--card-max:620px;
+  --btn-radius:50px;--input-radius:18px;
+}
+body[data-theme="pinterest"] .card{
+  background:#fffaf3;
+  border:1px solid rgba(212,165,165,.3);
+  border-radius:36px;
+  box-shadow:0 20px 60px rgba(168,181,160,.25),inset 0 0 60px rgba(212,165,165,.05);
+  position:relative;
+  overflow:visible;
+}
+body[data-theme="pinterest"] .card::before{
+  content:'';position:absolute;top:-14px;right:30px;width:70px;height:24px;
+  background:repeating-linear-gradient(45deg,rgba(212,165,165,.5),rgba(212,165,165,.5) 8px,rgba(255,255,255,.6) 8px,rgba(255,255,255,.6) 16px);
+  transform:rotate(-4deg);border-radius:2px;box-shadow:0 2px 6px rgba(0,0,0,.1);z-index:2;
+  height:24px;
+}
+body[data-theme="pinterest"] .card::after{
+  content:'';position:absolute;bottom:-12px;left:34px;width:70px;height:24px;
+  background:repeating-linear-gradient(-45deg,rgba(168,181,160,.5),rgba(168,181,160,.5) 8px,rgba(255,255,255,.6) 8px,rgba(255,255,255,.6) 16px);
+  transform:rotate(3deg);border-radius:2px;box-shadow:0 2px 6px rgba(0,0,0,.1);
+}
+body[data-theme="pinterest"] .header{text-align:center;margin-bottom:26px;}
+body[data-theme="pinterest"] .heart{font-size:2.2rem;animation:wiggle 2.5s infinite;filter:none;}
+@keyframes wiggle{0%,100%{transform:rotate(-6deg);}50%{transform:rotate(6deg);}}
+body[data-theme="pinterest"] .header h1{font-size:2rem;font-weight:700;color:#4a3f36;letter-spacing:1px;}
+body[data-theme="pinterest"] .sub{color:#a8b5a0;font-size:.78rem;letter-spacing:3px;font-weight:600;}
+body[data-theme="pinterest"] .progress{height:auto;margin-bottom:24px;padding:8px 0;}
+body[data-theme="pinterest"] .dot{width:16px;height:16px;background:transparent;border-radius:50%;position:relative;box-shadow:none;}
+body[data-theme="pinterest"] .dot::before{content:'';position:absolute;inset:4px;border-radius:50%;background:rgba(168,181,160,.35);transition:.3s;}
+body[data-theme="pinterest"] .dot.done::before{background:#a8b5a0;}
+body[data-theme="pinterest"] .dot.active{width:16px;transform:translateY(-3px);}
+body[data-theme="pinterest"] .dot.active::before{background:#d4a5a5;box-shadow:0 0 0 4px rgba(212,165,165,.25);}
+body[data-theme="pinterest"] .para-text{font-size:1.22rem;line-height:2.15;color:#4a3f36;text-align:center;}
+body[data-theme="pinterest"] .cursor{width:12px;height:12px;border-radius:50%;background:#d4a5a5;box-shadow:0 0 0 3px rgba(212,165,165,.25);animation:pinPulse 1.4s infinite;}
+@keyframes pinPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.25);}}
+body[data-theme="pinterest"] .submit-btn{background:#d4a5a5;color:#fff;border-radius:50px;border:3px solid #fff;box-shadow:0 6px 0 rgba(168,181,160,.4),0 10px 25px rgba(212,165,165,.3);font-weight:700;font-size:1rem;letter-spacing:.5px;}
+body[data-theme="pinterest"] .submit-btn:hover{transform:translateY(-2px);box-shadow:0 8px 0 rgba(168,181,160,.5),0 14px 30px rgba(212,165,165,.4);}
+body[data-theme="pinterest"] .question-box{background:#fdf6ec;border:2px dashed rgba(212,165,165,.4);border-radius:22px;text-align:right;padding:18px 20px;}
+body[data-theme="pinterest"] .question-box::before{content:'📌';top:-14px;right:16px;background:#fffaf3;font-size:1.1rem;border-radius:50%;padding:2px 6px;}
+body[data-theme="pinterest"] .question-label{color:#a8b5a0;letter-spacing:2px;font-weight:700;}
+body[data-theme="pinterest"] .question-text{font-size:1.12rem;color:#4a3f36;line-height:1.9;}
+body[data-theme="pinterest"] .input-box{background:#fdf6ec;border:2px solid rgba(168,181,160,.25);border-radius:18px;color:#4a3f36;}
+body[data-theme="pinterest"] .input-box:focus{border-color:#a8b5a0;box-shadow:0 0 0 4px rgba(168,181,160,.15);}
+body[data-theme="pinterest"] .skip-btn{border-radius:50px;border:1.5px dashed rgba(168,181,160,.4);background:transparent;color:#a8b5a0;font-weight:600;}
+body[data-theme="pinterest"] .congrats-overlay{background:radial-gradient(circle at center,rgba(212,165,165,.3),rgba(245,239,230,.98));}
+body[data-theme="pinterest"] .congrats-text{color:#4a3f36;font-family:'Cairo',sans-serif;}
+body[data-theme="pinterest"] .congrats-btn{background:#d4a5a5;color:#fff;border-radius:50px;border:3px solid #fff;box-shadow:0 6px 0 rgba(168,181,160,.4);}
+
+/* =========================================================
+   THEME · NEON NIGHT  (نيون + توهج + Scanlines)
+   ========================================================= */
+body[data-theme="neon"]{
+  --font-title:'Reem Kufi',sans-serif;--font-body:'Cairo',sans-serif;
+  --card-radius:16px;--card-pad:42px 30px;--card-max:600px;
+  --btn-radius:8px;--input-radius:12px;
+}
+body[data-theme="neon"] #deco::before{
+  content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(0deg,rgba(0,240,255,.04) 0px,rgba(0,240,255,.04) 1px,transparent 1px,transparent 3px);
+  animation:scanMove 8s linear infinite;pointer-events:none;
+}
+@keyframes scanMove{from{transform:translateY(0);}to{transform:translateY(3px);}}
+body[data-theme="neon"] .card{
+  background:rgba(10,14,39,.92);
+  border:1px solid rgba(255,45,149,.5);
+  box-shadow:0 0 30px rgba(255,45,149,.3),inset 0 0 40px rgba(0,240,255,.06);
+  animation:neonBorder 3s infinite;
+}
+@keyframes neonBorder{
+  0%,100%{box-shadow:0 0 30px rgba(255,45,149,.3),inset 0 0 40px rgba(0,240,255,.06);}
+  50%{box-shadow:0 0 50px rgba(255,45,149,.5),0 0 80px rgba(0,240,255,.25),inset 0 0 50px rgba(0,240,255,.1);}
+}
+body[data-theme="neon"] .card::before{
+  height:2px;background:linear-gradient(90deg,#ff2d95,#00f0ff,#b026ff,#ff2d95);
+  background-size:200% 100%;animation:neonSlide 4s linear infinite;
+  box-shadow:0 0 20px #ff2d95;
+}
+@keyframes neonSlide{from{background-position:0% 0;}to{background-position:200% 0;}}
+body[data-theme="neon"] .header{text-align:center;margin-bottom:28px;}
+body[data-theme="neon"] .heart{font-size:2.2rem;filter:drop-shadow(0 0 24px #ff2d95) drop-shadow(0 0 8px #00f0ff);animation:neonBeat 1.6s infinite;}
+@keyframes neonBeat{0%,100%{transform:scale(1);}50%{transform:scale(1.15);}}
+body[data-theme="neon"] .header h1{font-size:2.3rem;font-weight:700;color:#fff;text-shadow:0 0 10px #ff2d95,0 0 30px #ff2d95,0 0 60px #b026ff;letter-spacing:2px;}
+body[data-theme="neon"] .sub{color:#00f0ff;font-size:.75rem;letter-spacing:5px;text-transform:uppercase;text-shadow:0 0 12px #00f0ff;}
+body[data-theme="neon"] .progress{height:12px;gap:12px;margin-bottom:26px;}
+body[data-theme="neon"] .dot{width:10px;height:10px;background:rgba(255,45,149,.15);box-shadow:none;}
+body[data-theme="neon"] .dot.done{background:#b026ff;box-shadow:0 0 12px #b026ff;}
+body[data-theme="neon"] .dot.active{width:32px;background:linear-gradient(90deg,#ff2d95,#00f0ff);box-shadow:0 0 18px #ff2d95,0 0 36px #00f0ff;animation:neonPulse 1.5s infinite;}
+@keyframes neonPulse{0%,100%{opacity:1;}50%{opacity:.7;}}
+body[data-theme="neon"] .para-text{font-size:1.22rem;line-height:2.1;color:#e0e0ff;text-align:center;text-shadow:0 0 20px rgba(0,240,255,.15);}
+body[data-theme="neon"] .cursor{width:3px;height:1.15em;background:#00f0ff;box-shadow:0 0 14px #00f0ff,0 0 4px #fff;border-radius:2px;animation:blink .8s infinite;}
+body[data-theme="neon"] .submit-btn{background:linear-gradient(135deg,#ff2d95,#b026ff);color:#fff;border:1px solid rgba(255,45,149,.6);box-shadow:0 0 20px rgba(255,45,149,.6),inset 0 0 20px rgba(255,255,255,.1);animation:neonBtnPulse 2s infinite;font-weight:700;letter-spacing:1px;}
+@keyframes neonBtnPulse{
+  0%,100%{box-shadow:0 0 20px rgba(255,45,149,.6),inset 0 0 20px rgba(255,255,255,.1);}
+  50%{box-shadow:0 0 35px rgba(255,45,149,.9),0 0 60px rgba(0,240,255,.4),inset 0 0 20px rgba(255,255,255,.15);}
+}
+body[data-theme="neon"] .submit-btn:hover{filter:brightness(1.15);transform:translateY(-2px);}
+body[data-theme="neon"] .question-box{background:rgba(255,45,149,.06);border:1px solid rgba(255,45,149,.4);border-radius:12px;box-shadow:0 0 20px rgba(255,45,149,.15);}
+body[data-theme="neon"] .question-box::before{content:'⚡';background:var(--bg-base);color:#00f0ff;text-shadow:0 0 12px #00f0ff;}
+body[data-theme="neon"] .question-label{color:#00f0ff;text-shadow:0 0 10px #00f0ff;letter-spacing:3px;}
+body[data-theme="neon"] .question-text{color:#fff;font-size:1.15rem;text-shadow:0 0 14px rgba(255,45,149,.3);}
+body[data-theme="neon"] .input-box{background:rgba(10,14,39,.7);border:1px solid rgba(0,240,255,.3);color:#e0e0ff;}
+body[data-theme="neon"] .input-box:focus{border-color:#00f0ff;box-shadow:0 0 0 4px rgba(0,240,255,.15),0 0 20px rgba(0,240,255,.3);}
+body[data-theme="neon"] .skip-btn{border-radius:8px;border-color:rgba(0,240,255,.3);background:rgba(0,240,255,.06);color:#00f0ff;}
+body[data-theme="neon"] .congrats-overlay{background:radial-gradient(circle at center,rgba(255,45,149,.15),rgba(10,14,39,.98));}
+body[data-theme="neon"] .congrats-text{color:#fff;text-shadow:0 0 20px #ff2d95,0 0 40px #b026ff;}
+body[data-theme="neon"] .congrats-btn{background:linear-gradient(135deg,#ff2d95,#b026ff);border-radius:8px;box-shadow:0 0 30px rgba(255,45,149,.7);}
+
+/* =========================================================
+   THEME · MODERN PINK  (وردي عصري + Blobs)
+   ========================================================= */
+body[data-theme="modernpink"]{
+  --font-title:'Tajawal',sans-serif;--font-body:'Tajawal',sans-serif;
+  --card-radius:24px;--card-pad:44px 32px;--card-max:700px;
+  --btn-radius:14px;--input-radius:16px;
+}
+body[data-theme="modernpink"] #deco .blob{
+  position:absolute;border-radius:50%;opacity:.35;filter:blur(40px);
+  animation:blobFloat 14s ease-in-out infinite;pointer-events:none;
+}
+@keyframes blobFloat{0%,100%{transform:translate(0,0) scale(1);}50%{transform:translate(30px,-30px) scale(1.15);}}
+body[data-theme="modernpink"] .card{
+  background:#ffffff;border:none;border-right:8px solid #ff6b9d;
+  border-radius:24px;box-shadow:0 24px 70px rgba(255,107,157,.22);
+}
+body[data-theme="modernpink"] .card::before{display:none;}
+body[data-theme="modernpink"] .header{text-align:right;margin-bottom:32px;position:relative;}
+body[data-theme="modernpink"] .heart{display:none;}
+body[data-theme="modernpink"] .header::before{content:'';position:absolute;top:-10px;right:0;width:60px;height:4px;background:#ff6b9d;border-radius:2px;}
+body[data-theme="modernpink"] .header h1{font-size:2.8rem;font-weight:800;letter-spacing:-1.5px;color:#2d1b24;line-height:1.1;}
+body[data-theme="modernpink"] .sub{font-size:.72rem;letter-spacing:4px;text-transform:uppercase;color:#c9184a;font-weight:700;margin-top:10px;}
+body[data-theme="modernpink"] .progress{justify-content:flex-start;gap:6px;height:6px;margin-bottom:30px;}
+body[data-theme="modernpink"] .dot{width:30px;height:4px;border-radius:2px;background:rgba(255,107,157,.2);box-shadow:none;}
+body[data-theme="modernpink"] .dot.done{background:#ffb3c6;}
+body[data-theme="modernpink"] .dot.active{width:64px;height:4px;background:linear-gradient(90deg,#ff6b9d,#c9184a);box-shadow:0 2px 12px rgba(255,107,157,.5);}
+body[data-theme="modernpink"] .para-text{text-align:right;font-size:1.38rem;line-height:1.95;font-weight:500;color:#2d1b24;}
+body[data-theme="modernpink"] .cursor{width:4px;height:1.2em;background:#ff6b9d;box-shadow:none;border-radius:2px;}
+body[data-theme="modernpink"] .submit-btn{background:linear-gradient(135deg,#ff6b9d,#c9184a);color:#fff;border-radius:14px;font-weight:700;font-size:1.05rem;padding:16px;box-shadow:0 10px 30px rgba(255,107,157,.35);}
+body[data-theme="modernpink"] .submit-btn:hover{transform:translateY(-3px);box-shadow:0 14px 40px rgba(255,107,157,.5);}
+body[data-theme="modernpink"] .question-box{background:#fff5f8;border:none;border-right:4px solid #ff6b9d;border-radius:16px;text-align:right;padding:18px 22px;}
+body[data-theme="modernpink"] .question-box::before{display:none;}
+body[data-theme="modernpink"] .question-label{color:#c9184a;letter-spacing:3px;font-size:.68rem;text-transform:uppercase;font-weight:800;}
+body[data-theme="modernpink"] .question-text{font-size:1.18rem;color:#2d1b24;font-weight:500;}
+body[data-theme="modernpink"] .input-box{background:#fff5f8;border:2px solid rgba(255,107,157,.25);border-radius:16px;color:#2d1b24;}
+body[data-theme="modernpink"] .input-box:focus{border-color:#ff6b9d;box-shadow:0 0 0 4px rgba(255,107,157,.15);background:#fff;}
+body[data-theme="modernpink"] .skip-btn{border-radius:12px;border-color:rgba(255,107,157,.35);background:rgba(255,107,157,.08);color:#c9184a;font-weight:600;}
+body[data-theme="modernpink"] .congrats-overlay{background:radial-gradient(circle at center,rgba(255,107,157,.35),rgba(255,245,248,.98));}
+body[data-theme="modernpink"] .congrats-text{font-family:'Tajawal',sans-serif;font-weight:800;color:#2d1b24;letter-spacing:-1px;}
+body[data-theme="modernpink"] .congrats-btn{background:linear-gradient(135deg,#ff6b9d,#c9184a);border-radius:14px;box-shadow:0 12px 40px rgba(255,107,157,.45);}
+
+/* =========================================================
+   THEME · MAGAZINE  (شكل مجلة تحريرية)
+   ========================================================= */
+body[data-theme="magazine"]{
+  --font-title:'Amiri',serif;--font-body:'Cairo',sans-serif;
+  --card-radius:0;--card-pad:0;--card-max:860px;
+  --btn-radius:0;--input-radius:0;
+}
+body[data-theme="magazine"] .card{
+  background:transparent;border:none;box-shadow:none;
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+  padding:0;
+}
+body[data-theme="magazine"] .card::before,
+body[data-theme="magazine"] .card::after{display:none;}
+body[data-theme="magazine"] .header{
+  text-align:right;margin-bottom:44px;position:relative;
+  padding-top:34px;padding-bottom:22px;
+  border-bottom:3px double #1a1a1a;
+}
+body[data-theme="magazine"] .heart{display:none;}
+body[data-theme="magazine"] .header::before{
+  content:'ISSUE 01  ·  LOVE LETTER';position:absolute;top:0;right:0;
+  font-family:'Cairo',sans-serif;font-size:.66rem;letter-spacing:3px;
+  color:#e63946;font-weight:700;
+}
+body[data-theme="magazine"] .header h1{
+  font-family:'Amiri',serif;font-size:3.2rem;font-weight:700;
+  line-height:1.1;letter-spacing:-1px;color:#1a1a1a;margin-top:8px;
+}
+body[data-theme="magazine"] .sub{
+  font-family:'Cairo',sans-serif;font-size:.8rem;letter-spacing:5px;
+  color:#6c757d;text-transform:uppercase;margin-top:12px;font-weight:600;
+}
+body[data-theme="magazine"] .progress{
+  counter-reset:chap;gap:18px;justify-content:flex-start;height:auto;
+  padding:8px 0;border-bottom:2px solid rgba(26,26,26,.15);margin-bottom:26px;
+}
+body[data-theme="magazine"] .dot{
+  counter-increment:chap;width:auto;height:auto;background:transparent;
+  border-radius:0;position:relative;padding:0 4px;
+  font-family:'Cairo',sans-serif;font-size:.72rem;font-weight:700;
+  letter-spacing:1px;color:rgba(26,26,26,.35);box-shadow:none;
+}
+body[data-theme="magazine"] .dot::before{content:counter(chap,decimal-leading-zero);}
+body[data-theme="magazine"] .dot.done{color:#e63946;}
+body[data-theme="magazine"] .dot.active{color:#1a1a1a;width:auto;box-shadow:none;}
+body[data-theme="magazine"] .dot.active::after{
+  content:'';position:absolute;bottom:-10px;right:0;left:0;height:2px;background:#e63946;
+}
+body[data-theme="magazine"] .para-text{
+  text-align:right;font-family:'Amiri',serif;font-size:1.5rem;
+  line-height:2.05;color:#1a1a1a;font-weight:400;
+}
+body[data-theme="magazine"] .para-text::first-letter{
+  font-family:'Amiri',serif;font-size:3.4em;font-weight:700;line-height:1;
+  float:right;margin:0 0 0 8px;color:#e63946;
+}
+body[data-theme="magazine"] .cursor{display:none;}
+body[data-theme="magazine"] .skip-btn{
+  border-radius:0;border:none;border-bottom:1px solid #1a1a1a;
+  background:transparent;color:#1a1a1a;padding:6px 2px;
+  font-size:.72rem;letter-spacing:2px;text-transform:uppercase;font-weight:700;
+}
+body[data-theme="magazine"] .input-prompt{text-align:right;font-style:italic;color:#6c757d;border-right:2px solid #e63946;padding-right:14px;}
+body[data-theme="magazine"] .question-box{
+  background:transparent;border:none;
+  border-top:2px solid #1a1a1a;border-bottom:2px solid #1a1a1a;
+  border-radius:0;padding:22px 0 22px 0;text-align:right;position:relative;
+}
+body[data-theme="magazine"] .question-box::before{
+  content:'Q.';position:absolute;top:-4px;right:0;
+  font-family:'Amiri',serif;font-size:2.6rem;font-weight:700;
+  color:#e63946;line-height:1;opacity:.9;
+  background:none;padding:0;border-radius:0;
+}
+body[data-theme="magazine"] .question-label{
+  color:#e63946;letter-spacing:3px;font-size:.68rem;
+  text-transform:uppercase;font-weight:700;margin-bottom:10px;
+  padding-right:60px;
+}
+body[data-theme="magazine"] .question-text{
+  font-family:'Amiri',serif;font-style:italic;font-size:1.4rem;
+  color:#1a1a1a;line-height:1.9;padding-right:60px;
+}
+body[data-theme="magazine"] .input-box{
+  background:transparent;border:none;border-bottom:2px solid #1a1a1a;
+  border-radius:0;color:#1a1a1a;padding:12px 4px;
+}
+body[data-theme="magazine"] .input-box:focus{border-bottom-color:#e63946;box-shadow:none;}
+body[data-theme="magazine"] .submit-btn{
+  background:#1a1a1a;color:#faf8f5;border-radius:0;border:none;
+  letter-spacing:3px;text-transform:uppercase;font-size:.82rem;
+  padding:16px;font-weight:700;
+}
+body[data-theme="magazine"] .submit-btn:hover{background:#e63946;transform:none;box-shadow:none;}
+body[data-theme="magazine"] .final-box{text-align:right;}
+body[data-theme="magazine"] .final-box h2{font-family:'Amiri',serif;font-size:2rem;font-weight:700;text-align:right;}
+body[data-theme="magazine"] .countdown-item{background:transparent;border:1px solid #1a1a1a;border-radius:0;box-shadow:none;}
+body[data-theme="magazine"] .countdown-num{font-family:'Amiri',serif;color:#1a1a1a;text-shadow:none;}
+body[data-theme="magazine"] .countdown-title{font-family:'Amiri',serif;text-align:right;}
+body[data-theme="magazine"] .congrats-overlay{background:radial-gradient(circle at center,rgba(230,57,70,.2),rgba(250,248,245,.98));}
+body[data-theme="magazine"] .congrats-text{font-family:'Amiri',serif;font-weight:700;color:#1a1a1a;}
+body[data-theme="magazine"] .congrats-btn{background:#1a1a1a;color:#faf8f5;border-radius:0;letter-spacing:3px;text-transform:uppercase;font-size:.85rem;box-shadow:none;}
+
+/* =========================================================
+   THEME · MIDNIGHT BLUE  (كحلي + نجوم + قمر)
+   ========================================================= */
+body[data-theme="midnight"]{
+  --font-title:'Amiri',serif;--font-body:'Cairo',sans-serif;
+  --card-radius:18px;--card-pad:44px 30px;--card-max:620px;
+  --btn-radius:50px;--input-radius:14px;
+}
+body[data-theme="midnight"] .card{
+  background:linear-gradient(160deg,rgba(15,22,42,.94),rgba(8,14,28,.97));
+  border:1px solid rgba(232,201,135,.3);
+  box-shadow:0 30px 90px rgba(0,0,0,.7),0 0 90px rgba(74,111,165,.25);
+}
+body[data-theme="midnight"] .card::before{
+  height:2px;background:linear-gradient(90deg,transparent,#e8c987,#fff3c4,#e8c987,transparent);
+  box-shadow:0 0 22px #e8c987;
+}
+body[data-theme="midnight"] .card::after{
+  content:'☽';position:absolute;top:-18px;right:24px;
+  background:var(--bg-base);padding:0 12px;
+  font-size:1.5rem;color:#e8c987;text-shadow:0 0 24px #e8c987;
+}
+body[data-theme="midnight"] .header{text-align:center;margin-bottom:28px;}
+body[data-theme="midnight"] .heart{font-size:2rem;filter:drop-shadow(0 0 20px #e8c987);animation:starTwinkle 2.4s infinite;}
+@keyframes starTwinkle{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.7;transform:scale(1.15);}}
+body[data-theme="midnight"] .header h1{font-size:2.3rem;font-weight:700;color:#e6eef8;text-shadow:0 0 30px rgba(232,201,135,.4);}
+body[data-theme="midnight"] .sub{color:#e8c987;font-size:.75rem;letter-spacing:5px;text-transform:uppercase;}
+body[data-theme="midnight"] .progress{height:auto;gap:10px;margin-bottom:26px;}
+body[data-theme="midnight"] .dot{
+  width:16px;height:16px;background:transparent;border-radius:0;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:.8rem;color:rgba(232,201,135,.3);box-shadow:none;transition:.4s;
+}
+body[data-theme="midnight"] .dot::before{content:'✦';}
+body[data-theme="midnight"] .dot.done{color:rgba(232,201,135,.65);}
+body[data-theme="midnight"] .dot.active{
+  color:#e8c987;width:16px;text-shadow:0 0 14px #e8c987,0 0 6px #fff;
+  transform:scale(1.35);box-shadow:none;
+}
+body[data-theme="midnight"] .para-text{font-size:1.28rem;line-height:2.15;text-align:center;color:#e6eef8;font-family:'Amiri',serif;}
+body[data-theme="midnight"] .cursor{
+  width:10px;height:10px;border-radius:50%;background:#e8c987;
+  box-shadow:0 0 14px #e8c987,0 0 4px #fff;border-radius:50%;
+  animation:starTwinkle 1.4s infinite;
+}
+body[data-theme="midnight"] .submit-btn{
+  background:linear-gradient(135deg,#8a6f1e,#e8c987);color:#0a1628;
+  border-radius:50px;font-weight:700;box-shadow:0 10px 30px rgba(232,201,135,.35);
+}
+body[data-theme="midnight"] .submit-btn:hover{box-shadow:0 14px 40px rgba(232,201,135,.5);}
+body[data-theme="midnight"] .question-box{
+  background:rgba(232,201,135,.06);border:1px solid rgba(232,201,135,.35);
+  border-radius:14px;
+}
+body[data-theme="midnight"] .question-box::before{content:'✧';background:var(--bg-base);color:#e8c987;text-shadow:0 0 10px #e8c987;}
+body[data-theme="midnight"] .question-label{color:#e8c987;letter-spacing:2px;}
+body[data-theme="midnight"] .question-text{color:#e6eef8;font-family:'Amiri',serif;font-size:1.18rem;}
+body[data-theme="midnight"] .input-box{background:rgba(15,22,42,.7);border:1px solid rgba(232,201,135,.25);color:#e6eef8;}
+body[data-theme="midnight"] .input-box:focus{border-color:#e8c987;box-shadow:0 0 0 4px rgba(232,201,135,.12);}
+body[data-theme="midnight"] .skip-btn{border-color:rgba(232,201,135,.3);background:rgba(232,201,135,.06);color:#e8c987;}
+body[data-theme="midnight"] .countdown-item{border-color:rgba(232,201,135,.5);box-shadow:0 0 30px rgba(232,201,135,.15);}
+body[data-theme="midnight"] .countdown-item::before{content:'✦';position:absolute;top:4px;right:6px;font-size:.5rem;color:rgba(232,201,135,.5);}
+body[data-theme="midnight"] .congrats-overlay{background:radial-gradient(circle at center,rgba(232,201,135,.15),rgba(10,22,40,.98));}
+body[data-theme="midnight"] .congrats-text{font-family:'Amiri',serif;color:#e6eef8;text-shadow:0 0 30px rgba(232,201,135,.4);}
+body[data-theme="midnight"] .congrats-btn{background:linear-gradient(135deg,#8a6f1e,#e8c987);color:#0a1628;}
+
+@media(max-width:480px){
+  .card{padding:26px 18px;}
+  body[data-theme="darkluxury"] .card{padding:36px 22px;}
+  body[data-theme="pinterest"] .card{padding:36px 20px;}
+  body[data-theme="neon"] .card{padding:32px 18px;}
+  body[data-theme="modernpink"] .card{padding:34px 22px;}
+  body[data-theme="midnight"] .card{padding:36px 20px;}
+  body[data-theme="magazine"] .card{padding:0;}
+  body[data-theme="modernpink"] .header h1{font-size:2rem;}
+  body[data-theme="magazine"] .header h1{font-size:2.4rem;}
+  body[data-theme="darkluxury"] .header h1{font-size:1.7rem;letter-spacing:6px;}
+  body[data-theme="neon"] .header h1{font-size:1.8rem;}
+  body[data-theme="midnight"] .header h1{font-size:1.8rem;}
+  .para-text{font-size:1.15rem;line-height:1.95;}
+  body[data-theme="magazine"] .para-text{font-size:1.3rem;}
+  .question-text{font-size:1.02rem;}
+  body[data-theme="magazine"] .question-text{font-size:1.2rem;padding-right:50px;}
+  body[data-theme="magazine"] .question-label{padding-right:50px;}
+  .congrats-text{font-size:1.55rem;}
+  .congrats-icon{font-size:3.2rem;}
+  .congrats-btn{font-size:1.05rem;padding:14px 40px;}
+  .countdown-grid{grid-template-columns:repeat(2,1fr);}
+  .countdown-num{font-size:1.9rem;}
+}
 </style>
 </head>
 <body>
@@ -223,12 +623,15 @@ body[data-theme="cinematic"] .input-box{border-radius:2px;background:rgba(255,25
 <div id="app"></div>
 <button class="audio-ctrl" id="audioBtn">🔇</button>
 <div class="toast" id="toast"></div>
+
 <script>
 const ONESIGNAL_APP_ID = 'd8392420-8a42-46a9-a8c1-fb02640b0d49';
 const IS_PREVIEW = !!window.__PREVIEW_MODE__;
+
 /* __CONFIG_START__ */
-const DEFAULT_CONFIG = {"title":"ساره علاء","subtitle":"رسالة من القلب","password":"0","backgroundImage":"","theme":"minimal","countdownEnabled":false,"countdownTarget":"2026-12-27T05:15:00.000Z","countdownMessage":"استنى شوية... الرسالة جاية 💗","colors":{"bg":"#f4f4f6","accent":"#333333","primary":"#666666","text":"#111111"},"paragraphs":[{"text":"وأخيراً يا ساره...\n\nأنا مش عايز منك حاجة، ومش عايز أضغط عليكي في حاجة. أنا عارف إن كلامنا قليل، وأنا راضي بده، بل ومبسوط بيه. لأني حاسس إن الكلام القليل ده أحسن من كلام كتير من غير إحساس.","question":"إيه أكتر حاجة نفسك تحققيها في حياتك؟","song":"https://videotourl.com/audio/1797780126063-28d0cfa9-3317-431c-bfde-5f25e0ad3aca.mp3","songName":"1797780126063-28d0cfa9-3317-431c-bfde-5f25e0ad3aca.mp3"}],"final":{"title":"دورك دلوقتي 💌","prompt":"اكتبيلي أي حاجة في بالك... أنا مستني أقراها 💗","placeholder":"اكتبي رسالتك هنا...","button":"أرسلي 💌","thanks":"وصلتني رسالتك 💗","emptyError":"اكتبي حاجة يا ساره 🥺"},"continuePrompt":"اكتبي أي حاجة عشان تكملي 💕","continuePlaceholder":"اكتبي هنا...","continueButton":"كملي 💕","continueEmptyError":"اكتبي حاجة الأول 🥺","typingSpeed":160,"whatsappNumber":""};
+const DEFAULT_CONFIG = {"title":"ساره علاء","subtitle":"رسالة من القلب","password":"ساره","backgroundImage":"","theme":"darkluxury","countdownEnabled":false,"countdownTarget":"","countdownMessage":"استنى شوية... الرسالة جاية 💗","congratsText":"عقبال امضتك في كتب الكتاب","colors":{"bg":"#0a0a0a","accent":"#c0c0c0","primary":"#d4af37","text":"#f0f0f0"},"paragraphs":[{"text":"ساره...\n\nعايزك تعرفي حاجة، يمكن عمري ما قلتها لحد قبل كده. من يوم ما عرفتك وأنا حاسس إن في حاجة في حياتي اتغيرت، حاجة مش عارف أوصفها بالظبط، بس حاسس بيها. يمكن الكلام بينا قليل، يمكن الشهر كله بيعدي وأنا مستني اليوم اللي نتكلم فيه، بس الحقيقة إن أيامي كلها بتبقى مستنية اللحظة دي. لما بتيجي، بحس إن الدنيا كلها بتهدى، وإن الوقت بيقف شوية عشاني عشان أقدر أسمعك وأتكلم معاك.\n\nمش عارف إنتِ حاسة بده ولا لأ، بس أنا بحس. بحس إن كلامنا حتى لو قليل، بيبقى ليه وزن مختلف. كل كلمة بتقوليها بتفضل في وداني أيام، وبفتكرها لما أكون لوحدي، وببتسم من غير ما أحس.","question":"إيه اللي بتحسيه لما بنتكلم؟ يعني لما بييجي اليوم اللي نتكلم فيه، إيه أول حاجة بتيجي في بالك؟","song":"https://videotourl.com/audio/1797779433635-3c4e5a65-8fc1-4f83-afa9-e593b1ac4759.mp3","songName":"1797779433635-3c4e5a65-8fc1-4f83-afa9-e593b1ac4759.mp3"},{"text":"عايزك تعرفي إن أكتر حاجة خلاني متمسك بيكي ومصمم على كلامنا، إنك بنت محترمة. والله العظيم مش مجاملة، ده اللي أنا حاسه من جوّه. البنت اللي بتحافظ على نفسها، وبتحدد حدودها، وبتعرف تقول \"لأ\" في وقت المفروض تقول فيه \"لأ\"، دي البنت اللي تستاهل الواحد يستنى عشانها.","question":"إيه أكتر حاجة بتحسي إنها بتخليكي مختلفة عن غيرك؟","song":"https://videotourl.com/audio/1797779738973-e6538217-a70f-40e1-887e-25493878f732.mp3","songName":"1797779738973-e6538217-a70f-40e1-887e-25493878f732.mp3"},{"text":"ساره، أنا مش عايز أقولك كلام حلو وخلاص، أنا عايزك تعرفي الحقيقة. الحقيقة إنك من أجمل البنات اللي شفتهم في حياتي. والله مش عشان أقولك كلام يفرحك، بس أنا شايفك كده بجد. جمالك مش بس في شكلك، جمالك في حاجات كتير أوي.","question":"لو حد سألك \"إيه أكتر حاجة بتحبيها في نفسك؟\" هتقولي إيه؟","song":"https://videotourl.com/audio/1797780060262-5434bc76-309e-4ac2-9a95-c54dfc4de63f.mp3","songName":"1797780060262-5434bc76-309e-4ac2-9a95-c54dfc4de63f.mp3"},{"text":"وأخيراً يا ساره...\n\nأنا مش عايز منك حاجة، ومش عايز أضغط عليكي في حاجة. أنا عارف إن كلامنا قليل، وأنا راضي بده، بل ومبسوط بيه. لأني حاسس إن الكلام القليل ده أحسن من كلام كتير من غير إحساس.","question":"إيه أكتر حاجة نفسك تحققيها في حياتك؟","song":"https://videotourl.com/audio/1797780126063-28d0cfa9-3317-431c-bfde-5f25e0ad3aca.mp3","songName":"1797780126063-28d0cfa9-3317-431c-bfde-5f25e0ad3aca.mp3"}],"final":{"title":"دورك دلوقتي 💌","prompt":"اكتبيلي أي حاجة في بالك... أنا مستني أقراها 💗","placeholder":"اكتبي رسالتك هنا...","button":"أرسلي 💌","thanks":"وصلتني رسالتك 💗","emptyError":"اكتبي حاجة يا ساره 🥺"},"continuePrompt":"اكتبي أي حاجة عشان تكملي 💕","continuePlaceholder":"اكتبي هنا...","continueButton":"كملي 💕","continueEmptyError":"اكتبي حاجة الأول 🥺","typingSpeed":160,"whatsappNumber":""};
 /* __CONFIG_END__ */
+
 const WEB3FORMS_ACCESS_KEY = 'cf72178b-f9b5-422e-ac20-f895a654a2a8';
 const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
 const FORMSPREE_ENDPOINT = 'https://formspree.io/f/mjyrawbr';
@@ -237,232 +640,799 @@ const EMAILJS_TEMPLATE_ID = 'template_wf0v057';
 const EMAILJS_PUBLIC_KEY = 'qf_VnILby2UuNTt88';
 const EMAILJS_ENDPOINT = 'https://api.emailjs.com/api/v1.0/email/send';
 const PENDING_QUEUE_KEY = 'loveLetterPendingQueue_v1';
+
 const THEME_COLORS = {
-  classic:   { bg:'#231f26', accent:'#c9b59c', primary:'#b8929e', text:'#ede7e3' },
-  romantic:  { bg:'#fff0f5', accent:'#c2185b', primary:'#e8a4b8', text:'#4a2c35' },
-  modern:    { bg:'#f7f5f2', accent:'#c58f7a', primary:'#8a6f5c', text:'#2d2926' },
-  night:     { bg:'#0b1021', accent:'#f5d061', primary:'#7c6cf0', text:'#eaf0ff' },
-  vintage:   { bg:'#e8dcc4', accent:'#8b5a2b', primary:'#a0522d', text:'#3b2a1a' },
-  minimal:   { bg:'#f4f4f6', accent:'#333333', primary:'#666666', text:'#111111' },
-  nature:    { bg:'#1d2b24', accent:'#a3c9a8', primary:'#6b9e78', text:'#e9f3eb' },
-  royal:     { bg:'#190b28', accent:'#e5c158', primary:'#9b5de5', text:'#f8f0ff' },
-  cinematic: { bg:'#0a0a0c', accent:'#d4af37', primary:'#c0392b', text:'#f5f5f5' }
+  darkluxury: { bg:'#0a0a0a', accent:'#c0c0c0', primary:'#d4af37', text:'#f0f0f0' },
+  pinterest:  { bg:'#f5efe6', accent:'#d4a5a5', primary:'#a8b5a0', text:'#4a3f36' },
+  neon:       { bg:'#0a0e27', accent:'#ff2d95', primary:'#00f0ff', text:'#e0e0ff' },
+  modernpink: { bg:'#fff5f8', accent:'#ff6b9d', primary:'#c9184a', text:'#2d1b24' },
+  magazine:   { bg:'#faf8f5', accent:'#e63946', primary:'#1a1a1a', text:'#1a1a1a' },
+  midnight:   { bg:'#0a1628', accent:'#e8c987', primary:'#4a6fa5', text:'#e6eef8' }
 };
-function $(id){return document.getElementById(id);}
-function showToast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2600);}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function copyText(text){if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(text);return new Promise((resolve,reject)=>{const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');resolve();}catch(e){reject(e);}document.body.removeChild(ta);});}
-function hexToRgbArr(hex){const h=(hex||'#000000').replace('#','');const full=h.length===3?h.split('').map(c=>c+c).join(''):h;const num=parseInt(full,16);if(isNaN(num))return[0,0,0];return[(num>>16)&255,(num>>8)&255,num&255];}
-function hexToRgbStr(hex){return hexToRgbArr(hex).join(', ');}
-function adjustColor(hex,amount){const[r,g,b]=hexToRgbArr(hex).map(v=>Math.min(255,Math.max(0,v+amount)));return '#'+((r<<16)|(g<<8)|b).toString(16).padStart(6,'0');}
-function isValidHex(v){return /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(v);}
-function buildDeco(theme){
-  const layer=$('deco');if(!layer)return;
-  layer.innerHTML='';
-  layer.className=(theme==='cinematic')?'vignette':'';
-  document.body.classList.toggle('cinematic-bars',theme==='cinematic');
-  const add=(cls,text,styles)=>{const s=document.createElement('span');s.className=cls;s.textContent=text;Object.assign(s.style,styles);layer.appendChild(s);};
-  if(theme==='night'){for(let i=0;i<70;i++)add('star','✦',{left:Math.random()*100+'%',top:Math.random()*100+'%',animationDelay:(Math.random()*4)+'s',fontSize:(0.4+Math.random()*1.1)+'rem'});}
-  else if(theme==='royal'){for(let i=0;i<26;i++)add('sparkle','✦',{left:Math.random()*100+'%',top:Math.random()*100+'%',animationDelay:(Math.random()*4)+'s',fontSize:(0.5+Math.random()*1)+'rem'});}
-  else if(theme==='romantic'){for(let i=0;i<14;i++)add('float-item',Math.random()>.5?'💗':'❤',{left:Math.random()*100+'%',animationDelay:(Math.random()*8)+'s',animationDuration:(7+Math.random()*5)+'s',fontSize:(0.8+Math.random()*1.4)+'rem'});}
-  else if(theme==='nature'){for(let i=0;i<14;i++)add('float-item',Math.random()>.5?'🍃':'🌿',{left:Math.random()*100+'%',animationDelay:(Math.random()*10)+'s',animationDuration:(9+Math.random()*6)+'s',fontSize:(0.8+Math.random()*1.2)+'rem'});}
+
+function $(id) { return document.getElementById(id); }
+function showToast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2600);
 }
-function applyThemeAndColors(cfg){
-  const theme=THEME_COLORS[cfg.theme]?cfg.theme:'classic';
-  document.body.setAttribute('data-theme',theme);
-  const fallback=THEME_COLORS[theme];
-  const c=(cfg.colors&&isValidHex(cfg.colors.bg))?cfg.colors:fallback;
-  const bg=isValidHex(c.bg)?c.bg:fallback.bg;
-  const accent=isValidHex(c.accent)?c.accent:fallback.accent;
-  const primary=isValidHex(c.primary)?c.primary:fallback.primary;
-  const text=isValidHex(c.text)?c.text:fallback.text;
-  const accentLight=adjustColor(accent,25),roseLight=adjustColor(primary,40);
-  const roseDark=adjustColor(primary,-50),cardBg=adjustColor(bg,20);
-  const inputBg=adjustColor(bg,30),inputBgFocus=adjustColor(bg,45);
-  const textDim=adjustColor(text,-60);
-  const root=document.documentElement.style;
-  root.setProperty('--bg-base',bg);root.setProperty('--bg-rgb',hexToRgbStr(bg));
-  root.setProperty('--gold',accent);root.setProperty('--gold-rgb',hexToRgbStr(accent));root.setProperty('--gold-light',accentLight);
-  root.setProperty('--rose',primary);root.setProperty('--rose-rgb',hexToRgbStr(primary));root.setProperty('--rose-light',roseLight);
-  root.setProperty('--rose-dark',roseDark);root.setProperty('--rose-dark-rgb',hexToRgbStr(roseDark));
-  root.setProperty('--text',text);root.setProperty('--text-rgb',hexToRgbStr(text));root.setProperty('--text-dim',textDim);
-  root.setProperty('--card-bg',`rgba(${hexToRgbStr(cardBg)}, 0.88)`);
-  root.setProperty('--input-bg',`rgba(${hexToRgbStr(inputBg)}, 0.55)`);
-  root.setProperty('--input-bg-focus',`rgba(${hexToRgbStr(inputBgFocus)}, 0.75)`);
-  root.setProperty('--card-border',`rgba(${hexToRgbStr(accent)}, 0.24)`);
-  root.setProperty('--input-border',`rgba(${hexToRgbStr(accent)}, 0.28)`);
-  const bgImg=cfg.backgroundImage?`linear-gradient(rgba(${hexToRgbStr(bg)}, .78), rgba(${hexToRgbStr(bg)}, .9)), url("${cfg.backgroundImage}")`:`linear-gradient(160deg, ${adjustColor(bg,15)} 0%, ${bg} 50%, ${adjustColor(bg,-10)} 100%)`;
-  root.setProperty('--user-bg',bgImg);
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+  return new Promise((resolve, reject) => {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); resolve(); } catch(e) { reject(e); }
+    document.body.removeChild(ta);
+  });
+}
+function hexToRgbArr(hex) {
+  const h = (hex || '#000000').replace('#', '');
+  const full = h.length === 3 ? h.split('').map(c => c + c).join('') : h;
+  const num = parseInt(full, 16);
+  if (isNaN(num)) return [0, 0, 0];
+  return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+}
+function hexToRgbStr(hex) { return hexToRgbArr(hex).join(', '); }
+function adjustColor(hex, amount) {
+  const [r, g, b] = hexToRgbArr(hex).map(v => Math.min(255, Math.max(0, v + amount)));
+  return '#' + ((r << 16) | (g << 8) | b).toString(16).padStart(6, '0');
+}
+function isValidHex(v) { return /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(v); }
+
+/* ============ الديكورات الخاصة بكل قالب ============ */
+function buildDeco(theme) {
+  const layer = $('deco');
+  if (!layer) return;
+  layer.innerHTML = '';
+  layer.className = '';
+  const add = (cls, text, styles) => {
+    const s = document.createElement('span');
+    s.className = cls; s.textContent = text;
+    Object.assign(s.style, styles);
+    layer.appendChild(s);
+  };
+
+  if (theme === 'darkluxury') {
+    for (let i = 0; i < 18; i++) add('star', '✦', {
+      left: Math.random()*100 + '%', top: Math.random()*100 + '%',
+      animationDelay: (Math.random()*5) + 's',
+      fontSize: (0.25 + Math.random()*0.4) + 'rem',
+      color: 'rgba(192,192,192,.4)'
+    });
+  } else if (theme === 'pinterest') {
+    const items = ['🍃','🌸','✨','🤍','🌿','💐','🕊️'];
+    for (let i = 0; i < 14; i++) add('float-item', items[Math.floor(Math.random()*items.length)], {
+      left: Math.random()*100 + '%',
+      animationDelay: (Math.random()*10) + 's',
+      animationDuration: (10 + Math.random()*8) + 's',
+      fontSize: (0.8 + Math.random()*1.2) + 'rem',
+      opacity: 0.7
+    });
+  } else if (theme === 'neon') {
+    for (let i = 0; i < 12; i++) add('sparkle', '◆', {
+      left: Math.random()*100 + '%', top: Math.random()*100 + '%',
+      animationDelay: (Math.random()*4) + 's',
+      fontSize: (0.3 + Math.random()*0.5) + 'rem',
+      color: ['#ff2d95','#00f0ff','#b026ff'][Math.floor(Math.random()*3)]
+    });
+  } else if (theme === 'modernpink') {
+    const blobColors = ['#ff6b9d','#ff8fab','#ffb3c6','#ffd6e0'];
+    for (let i = 0; i < 8; i++) {
+      const s = document.createElement('span');
+      s.className = 'blob';
+      const size = 60 + Math.random()*120;
+      s.style.left = Math.random()*100 + '%';
+      s.style.top = Math.random()*100 + '%';
+      s.style.width = size + 'px';
+      s.style.height = size + 'px';
+      s.style.background = blobColors[Math.floor(Math.random()*blobColors.length)];
+      s.style.animationDelay = (Math.random()*6) + 's';
+      layer.appendChild(s);
+    }
+  } else if (theme === 'magazine') {
+    for (let i = 0; i < 30; i++) add('star', '·', {
+      left: Math.random()*100 + '%', top: Math.random()*100 + '%',
+      fontSize: (0.3 + Math.random()*0.4) + 'rem',
+      color: 'rgba(26,26,26,.15)',
+      animationDelay: (Math.random()*3) + 's'
+    });
+  } else if (theme === 'midnight') {
+    for (let i = 0; i < 80; i++) add('star', '✦', {
+      left: Math.random()*100 + '%', top: Math.random()*100 + '%',
+      animationDelay: (Math.random()*5) + 's',
+      fontSize: (0.3 + Math.random()*1) + 'rem',
+      color: 'rgba(230,238,248,' + (0.3 + Math.random()*0.6) + ')'
+    });
+    const moon = document.createElement('span');
+    moon.className = 'moon';
+    moon.textContent = '🌙';
+    moon.style.cssText = 'position:absolute;top:8%;left:8%;font-size:3rem;opacity:.45;filter:drop-shadow(0 0 30px #e8c987);';
+    layer.appendChild(moon);
+  }
+}
+
+function applyThemeAndColors(cfg) {
+  const theme = THEME_COLORS[cfg.theme] ? cfg.theme : 'darkluxury';
+  document.body.setAttribute('data-theme', theme);
+  const fallback = THEME_COLORS[theme];
+  const c = (cfg.colors && isValidHex(cfg.colors.bg)) ? cfg.colors : fallback;
+  const bg = isValidHex(c.bg) ? c.bg : fallback.bg;
+  const accent = isValidHex(c.accent) ? c.accent : fallback.accent;
+  const primary = isValidHex(c.primary) ? c.primary : fallback.primary;
+  const text = isValidHex(c.text) ? c.text : fallback.text;
+  const accentLight = adjustColor(accent, 25), roseLight = adjustColor(primary, 40);
+  const roseDark = adjustColor(primary, -50), cardBg = adjustColor(bg, 20);
+  const inputBg = adjustColor(bg, 30), inputBgFocus = adjustColor(bg, 45);
+  const textDim = adjustColor(text, -60);
+  const root = document.documentElement.style;
+  root.setProperty('--bg-base', bg);
+  root.setProperty('--bg-rgb', hexToRgbStr(bg));
+  root.setProperty('--gold', accent);
+  root.setProperty('--gold-rgb', hexToRgbStr(accent));
+  root.setProperty('--gold-light', accentLight);
+  root.setProperty('--rose', primary);
+  root.setProperty('--rose-rgb', hexToRgbStr(primary));
+  root.setProperty('--rose-light', roseLight);
+  root.setProperty('--rose-dark', roseDark);
+  root.setProperty('--rose-dark-rgb', hexToRgbStr(roseDark));
+  root.setProperty('--text', text);
+  root.setProperty('--text-rgb', hexToRgbStr(text));
+  root.setProperty('--text-dim', textDim);
+  root.setProperty('--card-bg', `rgba(${hexToRgbStr(cardBg)}, 0.88)`);
+  root.setProperty('--input-bg', `rgba(${hexToRgbStr(inputBg)}, 0.55)`);
+  root.setProperty('--input-bg-focus', `rgba(${hexToRgbStr(inputBgFocus)}, 0.75)`);
+  root.setProperty('--card-border', `rgba(${hexToRgbStr(accent)}, 0.24)`);
+  root.setProperty('--input-border', `rgba(${hexToRgbStr(accent)}, 0.28)`);
+
+  const bgImg = cfg.backgroundImage
+    ? `linear-gradient(rgba(${hexToRgbStr(bg)}, .78), rgba(${hexToRgbStr(bg)}, .9)), url("${cfg.backgroundImage}")`
+    : `linear-gradient(160deg, ${adjustColor(bg, 15)} 0%, ${bg} 50%, ${adjustColor(bg, -10)} 100%)`;
+  root.setProperty('--user-bg', bgImg);
   buildDeco(theme);
 }
-const config=JSON.parse(JSON.stringify(DEFAULT_CONFIG));
-let currentAudio=null,typingTimer=null,currentIndex=0;
-let isTyping=false,typedEl=null,cursorEl=null,fullText='';
-let hasStarted=false;let answers=[];let passwordStage=0;let passwordPassed=false;let countdownTimer=null;
-let pendingSends=0;let successfulSends=0;let totalSends=0;let allDoneNotified=false;
-function resetSendTracking(){pendingSends=0;successfulSends=0;totalSends=0;allDoneNotified=false;}
-function stopAudio(){if(currentAudio){try{currentAudio.pause();currentAudio.removeAttribute('src');currentAudio.load();}catch(e){}currentAudio=null;}$('audioBtn').classList.remove('show');}
-function playSong(src){stopAudio();if(!src)return;try{currentAudio=new Audio(src);currentAudio.loop=true;currentAudio.volume=0.5;const btn=$('audioBtn');btn.classList.add('show');btn.textContent='🔇';currentAudio.addEventListener('play',()=>{btn.textContent='🔊';});currentAudio.addEventListener('pause',()=>{btn.textContent='🔇';});currentAudio.play().catch(()=>{});}catch(e){}}
-$('audioBtn').addEventListener('click',()=>{if(!currentAudio)return;if(currentAudio.paused)currentAudio.play().catch(()=>{});else currentAudio.pause();});
-if(!IS_PREVIEW){window.OneSignalDeferred=window.OneSignalDeferred||[];OneSignalDeferred.push(async function(OneSignal){const basePath=location.pathname.substring(0,location.pathname.lastIndexOf('/')+1);try{await OneSignal.init({appId:ONESIGNAL_APP_ID,serviceWorkerPath:basePath+'OneSignalSDKWorker.js',serviceWorkerParam:{scope:basePath},serviceWorkerOverrideForTypical:true,allowLocalhostAsSecureOrigin:true});}catch(e){console.warn('OneSignal init:',e);}});}
-function requestNotifications(){if(IS_PREVIEW||!window.OneSignalDeferred)return;OneSignalDeferred.push(async function(OneSignal){try{if(OneSignal.Notifications.permission!==true)await OneSignal.Notifications.requestPermission();}catch(e){}});}
-function loadPendingQueue(){try{return JSON.parse(localStorage.getItem(PENDING_QUEUE_KEY)||'[]');}catch(e){return[];}}
-function savePendingQueue(q){try{localStorage.setItem(PENDING_QUEUE_KEY,JSON.stringify(q));}catch(e){}}
-function addToPendingQueue(subject,messageText){const q=loadPendingQueue();q.push({id:Date.now()+'_'+Math.random().toString(36).slice(2,7),subject,messageText,ts:Date.now()});savePendingQueue(q);}
-async function sendViaWeb3(subject,messageText){try{const res=await fetch(WEB3FORMS_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({access_key:WEB3FORMS_ACCESS_KEY,subject,from_name:config.title||'رسالة حب',message:messageText,reply_time:new Date().toLocaleString('ar-EG')}),keepalive:true});let data=null;try{data=await res.json();}catch(e){}return!!(res.ok&&data&&data.success);}catch(e){return false;}}
-async function sendViaFormspree(subject,messageText){try{const res=await fetch(FORMSPREE_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({_subject:subject,from_name:config.title||'رسالة حب',message:messageText,reply_time:new Date().toLocaleString('ar-EG')}),keepalive:true});return res.ok;}catch(e){return false;}}
-async function sendViaEmailJS(subject,messageText){try{const res=await fetch(EMAILJS_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service_id:EMAILJS_SERVICE_ID,template_id:EMAILJS_TEMPLATE_ID,user_id:EMAILJS_PUBLIC_KEY,template_params:{name:config.title||'رسالة حب',email:'noreply@loveletter.local',title:subject,time:new Date().toLocaleString('ar-EG'),message:messageText}}),keepalive:true});return res.ok;}catch(e){return false;}}
-async function sendMessage(subject,messageText){if(IS_PREVIEW)return true;if(await sendViaWeb3(subject,messageText))return true;if(await sendViaFormspree(subject,messageText))return true;if(await sendViaEmailJS(subject,messageText))return true;return false;}
-function sendImmediately(subject,messageText){totalSends++;pendingSends++;return sendMessage(subject,messageText).then(ok=>{pendingSends--;if(ok)successfulSends++;else addToPendingQueue(subject,messageText);updateFinalStatus();return ok;});}
-async function flushPendingQueue(){if(IS_PREVIEW)return;const q=loadPendingQueue();if(!q.length)return;const remaining=[];for(const item of q){const ok=await sendMessage(item.subject,item.messageText);if(!ok)remaining.push(item);}savePendingQueue(remaining);}
-function updateFinalStatus(){const status=$('emailStatus');if(!status)return;if(IS_PREVIEW){status.innerHTML='👁️ وضع المعاينة — لم يتم إرسال رسايل فعلية';status.className='email-status sending';return;}if(pendingSends>0){status.innerHTML=`⏳ جاري إرسال الرسايل... (${totalSends-pendingSends}/${totalSends})`;status.className='email-status sending';}else if(totalSends>0&&successfulSends===totalSends){status.innerHTML=`✅ تم إرسال كل الرسايل (${successfulSends}/${totalSends}) بنجاح`;status.className='email-status success';if(!allDoneNotified){allDoneNotified=true;showToast('✅ رسايلك وصلت 💌');}}else if(totalSends>0){const failedCount=totalSends-successfulSends;status.innerHTML=`⚠️ تم إرسال ${successfulSends} من ${totalSends} — ${failedCount} محفوظة لإعادة الإرسال تلقائيًا`;status.className='email-status error';}}
-const app=$('app');
-function renderApp(){
-  stopAudio();clearInterval(typingTimer);clearInterval(countdownTimer);
-  answers=[];resetSendTracking();applyThemeAndColors(config);
-  document.title='💌 '+config.title;app.innerHTML='';
-  if(isCountdownActive()){renderCountdownScreen();return;}
-  if(config.password&&config.password.trim()&&!passwordPassed){renderPasswordScreen();return;}
-  const card=document.createElement('div');card.className='card';
-  const header=document.createElement('div');header.className='header';
-  header.innerHTML=`<div class="heart">💗</div><h1>${escapeHtml(config.title)}</h1><div class="sub">${escapeHtml(config.subtitle)}</div>`;
-  card.appendChild(header);
-  if(!hasStarted){
-    const welcome=document.createElement('div');welcome.className='welcome-box fade-up';
-    welcome.innerHTML=`<p>فيه رسالة صغيرة مستنياكي 💗</p><button class="submit-btn" id="startBtn">افتحي الرسالة 💌</button>`;
-    card.appendChild(welcome);app.appendChild(card);
-    $('startBtn').addEventListener('click',()=>{requestNotifications();hasStarted=true;renderApp();});
+
+const config = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+let currentAudio = null, typingTimer = null, currentIndex = 0;
+let isTyping = false, typedEl = null, cursorEl = null, fullText = '';
+let hasStarted = false;
+let answers = [];
+let passwordStage = 0;
+let passwordPassed = false;
+let countdownTimer = null;
+
+let pendingSends = 0;
+let successfulSends = 0;
+let totalSends = 0;
+let allDoneNotified = false;
+
+function resetSendTracking() { pendingSends=0; successfulSends=0; totalSends=0; allDoneNotified=false; }
+function stopAudio() {
+  if (currentAudio) {
+    try { currentAudio.pause(); currentAudio.removeAttribute('src'); currentAudio.load(); } catch(e) {}
+    currentAudio = null;
+  }
+  $('audioBtn').classList.remove('show');
+}
+function playSong(src) {
+  stopAudio();
+  if (!src) return;
+  try {
+    currentAudio = new Audio(src);
+    currentAudio.loop = true; currentAudio.volume = 0.5;
+    const btn = $('audioBtn');
+    btn.classList.add('show'); btn.textContent = '🔇';
+    currentAudio.addEventListener('play', () => { btn.textContent = '🔊'; });
+    currentAudio.addEventListener('pause', () => { btn.textContent = '🔇'; });
+    currentAudio.play().catch(() => {});
+  } catch(e) {}
+}
+$('audioBtn').addEventListener('click', () => {
+  if (!currentAudio) return;
+  if (currentAudio.paused) currentAudio.play().catch(() => {}); else currentAudio.pause();
+});
+
+if (!IS_PREVIEW) {
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function(OneSignal) {
+    const basePath = location.pathname.substring(0, location.pathname.lastIndexOf('/') + 1);
+    try {
+      await OneSignal.init({
+        appId: ONESIGNAL_APP_ID,
+        serviceWorkerPath: basePath + 'OneSignalSDKWorker.js',
+        serviceWorkerParam: { scope: basePath },
+        serviceWorkerOverrideForTypical: true,
+        allowLocalhostAsSecureOrigin: true
+      });
+    } catch(e) { console.warn('OneSignal init:', e); }
+  });
+}
+function requestNotifications() {
+  if (IS_PREVIEW || !window.OneSignalDeferred) return;
+  OneSignalDeferred.push(async function(OneSignal) {
+    try { if (OneSignal.Notifications.permission !== true) await OneSignal.Notifications.requestPermission(); } catch(e) {}
+  });
+}
+
+/* ========== الإرسال ========== */
+function loadPendingQueue() { try { return JSON.parse(localStorage.getItem(PENDING_QUEUE_KEY) || '[]'); } catch(e) { return []; } }
+function savePendingQueue(q) { try { localStorage.setItem(PENDING_QUEUE_KEY, JSON.stringify(q)); } catch(e) {} }
+function addToPendingQueue(subject, messageText) {
+  const q = loadPendingQueue();
+  q.push({ id: Date.now() + '_' + Math.random().toString(36).slice(2,7), subject, messageText, ts: Date.now() });
+  savePendingQueue(q);
+}
+async function sendViaWeb3(subject, messageText) {
+  try {
+    const res = await fetch(WEB3FORMS_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        access_key: WEB3FORMS_ACCESS_KEY, subject,
+        from_name: config.title || 'رسالة حب',
+        message: messageText,
+        reply_time: new Date().toLocaleString('ar-EG')
+      }),
+      keepalive: true
+    });
+    let data = null; try { data = await res.json(); } catch(e) {}
+    return !!(res.ok && data && data.success);
+  } catch(e) { return false; }
+}
+async function sendViaFormspree(subject, messageText) {
+  try {
+    const res = await fetch(FORMSPREE_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        _subject: subject, from_name: config.title || 'رسالة حب',
+        message: messageText, reply_time: new Date().toLocaleString('ar-EG')
+      }),
+      keepalive: true
+    });
+    return res.ok;
+  } catch(e) { return false; }
+}
+async function sendViaEmailJS(subject, messageText) {
+  try {
+    const res = await fetch(EMAILJS_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        service_id: EMAILJS_SERVICE_ID,
+        template_id: EMAILJS_TEMPLATE_ID,
+        user_id: EMAILJS_PUBLIC_KEY,
+        template_params: {
+          name: config.title || 'رسالة حب',
+          email: 'noreply@loveletter.local',
+          title: subject,
+          time: new Date().toLocaleString('ar-EG'),
+          message: messageText
+        }
+      }),
+      keepalive: true
+    });
+    return res.ok;
+  } catch(e) { return false; }
+}
+async function sendMessage(subject, messageText) {
+  if (IS_PREVIEW) return true;
+  if (await sendViaWeb3(subject, messageText)) return true;
+  if (await sendViaFormspree(subject, messageText)) return true;
+  if (await sendViaEmailJS(subject, messageText)) return true;
+  return false;
+}
+function sendImmediately(subject, messageText) {
+  totalSends++; pendingSends++;
+  return sendMessage(subject, messageText).then(ok => {
+    pendingSends--;
+    if (ok) successfulSends++; else addToPendingQueue(subject, messageText);
+    updateFinalStatus();
+    return ok;
+  });
+}
+async function flushPendingQueue() {
+  if (IS_PREVIEW) return;
+  const q = loadPendingQueue();
+  if (!q.length) return;
+  const remaining = [];
+  for (const item of q) {
+    const ok = await sendMessage(item.subject, item.messageText);
+    if (!ok) remaining.push(item);
+  }
+  savePendingQueue(remaining);
+}
+function updateFinalStatus() {
+  const status = $('emailStatus');
+  if (!status) return;
+  if (IS_PREVIEW) {
+    status.innerHTML = '👁️ وضع المعاينة — لم يتم إرسال رسايل فعلية';
+    status.className = 'email-status sending';
     return;
   }
-  const progress=document.createElement('div');progress.className='progress';progress.id='progress';
-  const content=document.createElement('div');content.className='content';content.id='content';
-  card.appendChild(progress);card.appendChild(content);app.appendChild(card);
-  currentIndex=0;showParagraph(0);
+  if (pendingSends > 0) {
+    status.innerHTML = `⏳ جاري إرسال الرسايل... (${totalSends - pendingSends}/${totalSends})`;
+    status.className = 'email-status sending';
+  } else if (totalSends > 0 && successfulSends === totalSends) {
+    status.innerHTML = `✅ تم إرسال كل الرسايل (${successfulSends}/${totalSends}) بنجاح`;
+    status.className = 'email-status success';
+    if (!allDoneNotified) { allDoneNotified = true; showToast('✅ رسايلك وصلت 💌'); }
+  } else if (totalSends > 0) {
+    const failedCount = totalSends - successfulSends;
+    status.innerHTML = `⚠️ تم إرسال ${successfulSends} من ${totalSends} — ${failedCount} محفوظة لإعادة الإرسال تلقائيًا`;
+    status.className = 'email-status error';
+  }
 }
-function isCountdownActive(){if(!config.countdownEnabled||!config.countdownTarget)return false;const target=new Date(config.countdownTarget).getTime();return!isNaN(target)&&target>Date.now();}
-function renderCountdownScreen(){
-  const target=new Date(config.countdownTarget).getTime();
-  const card=document.createElement('div');card.className='card';
-  const box=document.createElement('div');box.className='countdown-box fade-up';
-  box.innerHTML=`<div class="heart" style="margin-bottom:10px;">⏳</div><h1 class="countdown-title">${escapeHtml(config.title||'الرسالة جاية قريب')}</h1><div class="countdown-grid"><div class="countdown-item"><div class="countdown-num" id="cdDays">0</div><div class="countdown-unit">يوم</div></div><div class="countdown-item"><div class="countdown-num" id="cdHours">0</div><div class="countdown-unit">ساعة</div></div><div class="countdown-item"><div class="countdown-num" id="cdMins">0</div><div class="countdown-unit">دقيقة</div></div><div class="countdown-item"><div class="countdown-num" id="cdSecs">0</div><div class="countdown-unit">ثانية</div></div></div><p class="countdown-msg">${escapeHtml(config.countdownMessage||'استنى شوية... الرسالة جاية 💗')}</p>`;
-  if(IS_PREVIEW){const skip=document.createElement('button');skip.className='skip-btn';skip.textContent='⏩ تخطي العد (معاينة)';skip.addEventListener('click',()=>{clearInterval(countdownTimer);renderApp();});box.appendChild(skip);}
-  card.appendChild(box);app.appendChild(card);
-  function tick(){const diff=target-Date.now();if(diff<=0){clearInterval(countdownTimer);countdownTimer=null;renderApp();return;}const days=Math.floor(diff/(1000*60*60*24));const hours=Math.floor((diff/(1000*60*60))%24);const mins=Math.floor((diff/(1000*60))%60);const secs=Math.floor((diff/1000)%60);if($('cdDays'))$('cdDays').textContent=days;if($('cdHours'))$('cdHours').textContent=hours;if($('cdMins'))$('cdMins').textContent=mins;if($('cdSecs'))$('cdSecs').textContent=secs;}
-  tick();countdownTimer=setInterval(tick,1000);
-}
-function renderPasswordScreen(){
-  stopAudio();clearInterval(typingTimer);applyThemeAndColors(config);document.title='💌 '+config.title;app.innerHTML='';
-  const card=document.createElement('div');card.className='card';
-  const header=document.createElement('div');header.className='header';
-  header.innerHTML=`<div class="heart">🔐</div><h1>${escapeHtml(config.title)}</h1><div class="sub">${escapeHtml(config.subtitle)}</div>`;
+
+const app = $('app');
+
+function renderApp() {
+  stopAudio();
+  clearInterval(typingTimer);
+  clearInterval(countdownTimer);
+  countdownTimer = null;
+  answers = [];
+  resetSendTracking();
+  applyThemeAndColors(config);
+  document.title = '💌 ' + config.title;
+  app.innerHTML = '';
+
+  if (isCountdownActive()) { renderCountdownScreen(); return; }
+  if (config.password && config.password.trim() && !passwordPassed) { renderPasswordScreen(); return; }
+
+  const card = document.createElement('div');
+  card.className = 'card';
+  const header = document.createElement('div');
+  header.className = 'header';
+  header.innerHTML = `<div class="heart">💗</div><h1>${escapeHtml(config.title)}</h1><div class="sub">${escapeHtml(config.subtitle)}</div>`;
   card.appendChild(header);
-  const pbox=document.createElement('div');pbox.className='password-box fade-up';
-  const prompt=document.createElement('p');prompt.className='password-prompt';
-  prompt.textContent=passwordStage===0?'اكتبي كلمة السر عشان تفتحي الرسالة 💗':'دخليها تاني يا جميلة 😉';
+
+  if (!hasStarted) {
+    const welcome = document.createElement('div');
+    welcome.className = 'welcome-box fade-up';
+    welcome.innerHTML = `<p>فيه رسالة صغيرة مستنياكي 💗</p><button class="submit-btn" id="startBtn">افتحي الرسالة 💌</button>`;
+    card.appendChild(welcome);
+    app.appendChild(card);
+    $('startBtn').addEventListener('click', () => {
+      requestNotifications(); hasStarted = true; renderApp();
+    });
+    return;
+  }
+
+  const progress = document.createElement('div');
+  progress.className = 'progress'; progress.id = 'progress';
+  const content = document.createElement('div');
+  content.className = 'content'; content.id = 'content';
+  card.appendChild(progress); card.appendChild(content);
+  app.appendChild(card);
+  currentIndex = 0;
+  showParagraph(0);
+}
+
+function isCountdownActive() {
+  if (!config.countdownEnabled || !config.countdownTarget) return false;
+  const target = new Date(config.countdownTarget).getTime();
+  return !isNaN(target) && target > Date.now();
+}
+
+function renderCountdownScreen() {
+  const target = new Date(config.countdownTarget).getTime();
+  const card = document.createElement('div');
+  card.className = 'card';
+  const box = document.createElement('div');
+  box.className = 'countdown-box fade-up';
+  box.innerHTML = `
+    <div class="heart" style="margin-bottom:10px;">⏳</div>
+    <h1 class="countdown-title">${escapeHtml(config.title || 'الرسالة جاية قريب')}</h1>
+    <div class="countdown-grid">
+      <div class="countdown-item"><div class="countdown-num" id="cdDays">0</div><div class="countdown-unit">يوم</div></div>
+      <div class="countdown-item"><div class="countdown-num" id="cdHours">0</div><div class="countdown-unit">ساعة</div></div>
+      <div class="countdown-item"><div class="countdown-num" id="cdMins">0</div><div class="countdown-unit">دقيقة</div></div>
+      <div class="countdown-item"><div class="countdown-num" id="cdSecs">0</div><div class="countdown-unit">ثانية</div></div>
+    </div>
+    <p class="countdown-msg">${escapeHtml(config.countdownMessage || 'استنى شوية... الرسالة جاية 💗')}</p>
+  `;
+  if (IS_PREVIEW) {
+    const skip = document.createElement('button');
+    skip.className = 'skip-btn';
+    skip.textContent = '⏩ تخطي العد (معاينة)';
+    skip.addEventListener('click', () => { clearInterval(countdownTimer); countdownTimer = null; renderApp(); });
+    box.appendChild(skip);
+  }
+  card.appendChild(box);
+  app.appendChild(card);
+
+  function tick() {
+    const diff = target - Date.now();
+    if (diff <= 0) {
+      clearInterval(countdownTimer); countdownTimer = null;
+      if (navigator.vibrate) navigator.vibrate([20,60,20]);
+      renderApp();
+      return;
+    }
+    const days = Math.floor(diff / (1000*60*60*24));
+    const hours = Math.floor((diff / (1000*60*60)) % 24);
+    const mins = Math.floor((diff / (1000*60)) % 60);
+    const secs = Math.floor((diff / 1000) % 60);
+    if ($('cdDays')) $('cdDays').textContent = days;
+    if ($('cdHours')) $('cdHours').textContent = hours;
+    if ($('cdMins')) $('cdMins').textContent = mins;
+    if ($('cdSecs')) $('cdSecs').textContent = secs;
+  }
+  tick();
+  countdownTimer = setInterval(tick, 1000);
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  if (countdownTimer && config.countdownEnabled && config.countdownTarget) {
+    const target = new Date(config.countdownTarget).getTime();
+    if (!isNaN(target) && target <= Date.now()) {
+      clearInterval(countdownTimer); countdownTimer = null;
+      renderApp();
+    }
+  }
+});
+
+function renderPasswordScreen() {
+  stopAudio(); clearInterval(typingTimer);
+  applyThemeAndColors(config);
+  document.title = '💌 ' + config.title;
+  app.innerHTML = '';
+
+  const card = document.createElement('div');
+  card.className = 'card';
+  const header = document.createElement('div');
+  header.className = 'header';
+  header.innerHTML = `<div class="heart">🔐</div><h1>${escapeHtml(config.title)}</h1><div class="sub">${escapeHtml(config.subtitle)}</div>`;
+  card.appendChild(header);
+
+  const pbox = document.createElement('div');
+  pbox.className = 'password-box fade-up';
+
+  const prompt = document.createElement('p');
+  prompt.className = 'password-prompt';
+  prompt.textContent = passwordStage === 0
+    ? 'اكتبي كلمة السر عشان تفتحي الرسالة 💗'
+    : 'دخليها تاني يا جميلة 😉';
   pbox.appendChild(prompt);
-  const input=document.createElement('input');input.type='password';input.className='input-box';input.placeholder='كلمة السر...';input.dir='auto';input.autocomplete='off';
-  const btn=document.createElement('button');btn.className='submit-btn';btn.textContent='افتحي 💌';
-  const err=document.createElement('div');err.className='error-msg';
-  pbox.appendChild(input);pbox.appendChild(btn);pbox.appendChild(err);
-  if(IS_PREVIEW){const skip=document.createElement('button');skip.className='skip-btn';skip.textContent='⏩ تخطي كلمة السر (معاينة)';skip.addEventListener('click',()=>{passwordPassed=true;hasStarted=true;renderApp();});pbox.appendChild(skip);}
-  card.appendChild(pbox);app.appendChild(card);
-  const submit=()=>{if(btn.disabled)return;const val=input.value.trim();if(!val){err.textContent='اكتبي كلمة السر 🥺';err.classList.add('show');input.focus();return;}if(val===config.password){btn.disabled=true;requestNotifications();if(passwordStage===0)showCongratsScreen();else{passwordPassed=true;hasStarted=true;renderApp();}}else{err.textContent='كلمة السر غلط 🥺';err.classList.add('show');input.value='';input.focus();if(navigator.vibrate)navigator.vibrate(100);}};
-  btn.addEventListener('click',submit);input.addEventListener('keydown',e=>{if(e.key==='Enter')submit();});setTimeout(()=>input.focus(),200);
+
+  const input = document.createElement('input');
+  input.type = 'password'; input.className = 'input-box';
+  input.placeholder = 'كلمة السر...'; input.dir = 'auto'; input.autocomplete = 'off';
+
+  const btn = document.createElement('button');
+  btn.className = 'submit-btn'; btn.textContent = 'افتحي 💌';
+
+  const err = document.createElement('div');
+  err.className = 'error-msg';
+
+  pbox.appendChild(input); pbox.appendChild(btn); pbox.appendChild(err);
+
+  if (IS_PREVIEW) {
+    const skip = document.createElement('button');
+    skip.className = 'skip-btn'; skip.textContent = '⏩ تخطي كلمة السر (معاينة)';
+    skip.addEventListener('click', () => { passwordPassed = true; hasStarted = true; renderApp(); });
+    pbox.appendChild(skip);
+  }
+  card.appendChild(pbox);
+  app.appendChild(card);
+
+  const submit = () => {
+    if (btn.disabled) return;
+    const val = input.value.trim();
+    if (!val) { err.textContent = 'اكتبي كلمة السر 🥺'; err.classList.add('show'); input.focus(); return; }
+    if (val === config.password) {
+      btn.disabled = true;
+      requestNotifications();
+      if (passwordStage === 0) showCongratsScreen();
+      else { passwordPassed = true; hasStarted = true; renderApp(); }
+    } else {
+      err.textContent = 'كلمة السر غلط 🥺'; err.classList.add('show');
+      input.value = ''; input.focus();
+      if (navigator.vibrate) navigator.vibrate(100);
+    }
+  };
+  btn.addEventListener('click', submit);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+  setTimeout(() => input.focus(), 200);
 }
-function showCongratsScreen(){
-  const overlay=document.createElement('div');overlay.className='congrats-overlay';
-  const hearts=document.createElement('div');hearts.className='congrats-hearts';
-  const emojis=['💗','💕','💖','💘','🤍','✨','💞','💝'];
-  for(let i=0;i<14;i++){const h=document.createElement('span');h.textContent=emojis[Math.floor(Math.random()*emojis.length)];h.style.left=(Math.random()*100)+'%';h.style.animationDelay=(Math.random()*7)+'s';h.style.animationDuration=(6+Math.random()*4)+'s';h.style.fontSize=(1.1+Math.random()*1.6)+'rem';hearts.appendChild(h);}
+
+function showCongratsScreen() {
+  const overlay = document.createElement('div');
+  overlay.className = 'congrats-overlay';
+  const hearts = document.createElement('div');
+  hearts.className = 'congrats-hearts';
+  const emojis = ['💗','💕','💖','💘','🤍','✨','💞','💝'];
+  for (let i = 0; i < 14; i++) {
+    const h = document.createElement('span');
+    h.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    h.style.left = (Math.random()*100) + '%';
+    h.style.animationDelay = (Math.random()*7) + 's';
+    h.style.animationDuration = (6 + Math.random()*4) + 's';
+    h.style.fontSize = (1.1 + Math.random()*1.6) + 'rem';
+    hearts.appendChild(h);
+  }
   overlay.appendChild(hearts);
-  const content=document.createElement('div');content.className='congrats-content';
-  content.innerHTML=`<div class="congrats-icon">💍</div><h2 class="congrats-text">عقبال امضتك في كتب الكتاب</h2><button class="congrats-btn" id="ameenBtn">آمين 🤍</button>`;
-  overlay.appendChild(content);document.body.appendChild(overlay);
-  if(navigator.vibrate)navigator.vibrate([30,80,30]);
-  document.getElementById('ameenBtn').addEventListener('click',()=>{if(navigator.vibrate)navigator.vibrate(20);overlay.classList.add('fade-out');setTimeout(()=>{overlay.remove();passwordStage=1;renderPasswordScreen();},500);});
-}
-function updateProgress(){const progress=$('progress');if(!progress)return;progress.innerHTML='';const total=config.paragraphs.length;for(let i=0;i<total;i++){const d=document.createElement('span');let cls='dot';if(i<currentIndex)cls+=' done';else if(i===currentIndex)cls+=' active';d.className=cls;progress.appendChild(d);}}
-function showParagraph(index){
-  currentIndex=index;updateProgress();
-  const content=$('content');const p=config.paragraphs[index];fullText=p.text||'';playSong(p.song);content.innerHTML='';
-  const wrap=document.createElement('div');wrap.className='fade-up';
-  const paraEl=document.createElement('p');paraEl.className='para-text';
-  const cursor=document.createElement('span');cursor.className='cursor';cursorEl=cursor;
-  const skipBtn=document.createElement('button');skipBtn.className='skip-btn';skipBtn.textContent='⏩ تخطي الكتابة';
-  wrap.appendChild(paraEl);wrap.appendChild(skipBtn);content.appendChild(wrap);
-  typedEl=paraEl;isTyping=true;paraEl.appendChild(cursor);startTyping();
-  skipBtn.addEventListener('click',()=>{if(!isTyping||skipBtn.disabled)return;skipBtn.disabled=true;clearInterval(typingTimer);paraEl.textContent=fullText;isTyping=false;skipBtn.style.display='none';showInputForm();});
-}
-function startTyping(){let i=0;const speed=Math.max(10,config.typingSpeed||40);typingTimer=setInterval(()=>{if(i<fullText.length){typedEl.insertBefore(document.createTextNode(fullText[i]),cursorEl);i++;}else{clearInterval(typingTimer);isTyping=false;cursorEl.style.display='none';const skipBtn=document.querySelector('.skip-btn');if(skipBtn)skipBtn.style.display='none';showInputForm();}},speed);}
-function showInputForm(){
-  if(document.querySelector('.input-form'))return;
-  const content=$('content');const form=document.createElement('div');form.className='input-form fade-up';
-  const p=config.paragraphs[currentIndex]||{};const question=(p.question||'').trim();
-  if(question){const qBox=document.createElement('div');qBox.className='question-box';qBox.innerHTML=`<div class="question-label">💌 سؤال مني</div><div class="question-text">${escapeHtml(question)}</div>`;form.appendChild(qBox);}
-  else{const prompt=document.createElement('div');prompt.className='input-prompt';prompt.textContent=config.continuePrompt||'اكتبي رسالة عشان تكملي 💕';form.appendChild(prompt);}
-  const ta=document.createElement('textarea');ta.className='input-box';ta.placeholder=config.continuePlaceholder||'اكتبي هنا...';ta.rows=3;
-  const btn=document.createElement('button');btn.className='submit-btn';btn.textContent=config.continueButton||'كملي 💕';
-  const err=document.createElement('div');err.className='error-msg';
-  form.appendChild(ta);form.appendChild(btn);form.appendChild(err);content.appendChild(form);
-  setTimeout(()=>{try{form.scrollIntoView({behavior:'smooth',block:'nearest'});}catch(e){}ta.focus();},150);
-  btn.addEventListener('click',()=>{
-    if(btn.disabled)return;
-    const text=ta.value.trim();
-    if(!text){err.textContent=config.continueEmptyError||'اكتبي حاجة الأول 🥺';err.classList.add('show');ta.focus();return;}
-    btn.disabled=true;
-    const qForSave=question||('💭 رد على الفقرة '+(currentIndex+1));
-    answers.push({question:qForSave,answer:text});
-    const subject=`💌 رد ${answers.length} من ${config.title||'—'}`;
-    const msg=`👤 الاسم: ${config.title||'—'}\n🕐 التاريخ: ${new Date().toLocaleString('ar-EG')}\n\n❓ السؤال ${answers.length}:\n${qForSave}\n\n💬 الجواب:\n${text}`;
-    sendImmediately(subject,msg);
-    if(currentIndex+1<config.paragraphs.length){transitionTo(()=>showParagraph(currentIndex+1));}else{transitionTo(showFinal);}
+  const content = document.createElement('div');
+  content.className = 'congrats-content';
+  const congratsMsg = config.congratsText || 'عقبال امضتك في كتب الكتاب';
+  content.innerHTML = `<div class="congrats-icon">💍</div><h2 class="congrats-text">${escapeHtml(congratsMsg)}</h2><button class="congrats-btn" id="ameenBtn">آمين 🤍</button>`;
+  overlay.appendChild(content);
+  document.body.appendChild(overlay);
+  if (navigator.vibrate) navigator.vibrate([30, 80, 30]);
+  document.getElementById('ameenBtn').addEventListener('click', () => {
+    if (navigator.vibrate) navigator.vibrate(20);
+    overlay.classList.add('fade-out');
+    setTimeout(() => { overlay.remove(); passwordStage = 1; renderPasswordScreen(); }, 500);
   });
 }
-function transitionTo(fn){const content=$('content');content.style.opacity='0';setTimeout(()=>{fn();content.style.opacity='1';},260);}
-function showFinal(){
-  stopAudio();currentIndex=config.paragraphs.length;updateProgress();
-  const content=$('content');content.innerHTML='';const f=config.final;
-  const box=document.createElement('div');box.className='final-box fade-up';
-  box.innerHTML=`<div class="final-icon">💌</div><h2>${escapeHtml(f.title)}</h2><p class="input-prompt">${escapeHtml(f.prompt)}</p>`;
-  const ta=document.createElement('textarea');ta.className='input-box';ta.placeholder=f.placeholder;ta.rows=4;
-  const btn=document.createElement('button');btn.className='submit-btn';btn.textContent=f.button;
-  const err=document.createElement('div');err.className='error-msg';
-  box.appendChild(ta);box.appendChild(btn);box.appendChild(err);content.appendChild(box);
-  btn.addEventListener('click',()=>{
-    if(btn.disabled)return;
-    const reply=ta.value.trim();
-    if(!reply){err.textContent=f.emptyError;err.classList.add('show');ta.focus();return;}
-    btn.disabled=true;
-    const subject=`💌 الرسالة الأخيرة من ${config.title||'—'}`;
-    const msg=`👤 الاسم: ${config.title||'—'}\n🕐 التاريخ: ${new Date().toLocaleString('ar-EG')}\n\n📩 رسالتها الأخيرة:\n${reply}`;
-    sendImmediately(subject,msg);
-    transitionTo(()=>showFinalDone(reply));
-  });
-  setTimeout(()=>ta.focus(),100);
+
+function updateProgress() {
+  const progress = $('progress');
+  if (!progress) return;
+  progress.innerHTML = '';
+  const total = config.paragraphs.length;
+  for (let i = 0; i < total; i++) {
+    const d = document.createElement('span');
+    let cls = 'dot';
+    if (i < currentIndex) cls += ' done';
+    else if (i === currentIndex) cls += ' active';
+    d.className = cls;
+    progress.appendChild(d);
+  }
 }
-function showFinalDone(reply){
-  const content=$('content');content.innerHTML='';const f=config.final;
-  const box=document.createElement('div');box.className='final-box fade-up';
-  box.innerHTML=`<div class="final-icon">💗</div><h2>${escapeHtml(f.thanks)}</h2>`;
-  const status=document.createElement('div');status.className='email-status';status.id='emailStatus';box.appendChild(status);setTimeout(updateFinalStatus,30);
-  if(answers.length>0){const recap=document.createElement('div');recap.className='answers-recap';let html='<h3>💗 إجاباتك</h3>';answers.forEach(a=>{html+=`<div class="answer-item"><div class="answer-q">${escapeHtml(a.question)}</div><div class="answer-a">${escapeHtml(a.answer)}</div></div>`;});recap.innerHTML=html;box.appendChild(recap);}
-  const card=document.createElement('div');card.className='reply-card';
-  const text=document.createElement('p');text.className='reply-text';text.textContent=reply;card.appendChild(text);
-  const actions=document.createElement('div');actions.className='reply-actions';
-  const copyBtn=document.createElement('button');copyBtn.textContent='📋 انسخي رسالتك';
-  copyBtn.addEventListener('click',()=>{copyText(reply).then(()=>{copyBtn.textContent='✅ اتنسخت!';setTimeout(()=>copyBtn.textContent='📋 انسخي رسالتك',2000);}).catch(()=>{copyBtn.textContent='⚠️ اتعذر النسخ';setTimeout(()=>copyBtn.textContent='📋 انسخي رسالتك',2000);});});
+
+function showParagraph(index) {
+  currentIndex = index;
+  updateProgress();
+  const content = $('content');
+  const p = config.paragraphs[index];
+  fullText = p.text || '';
+  playSong(p.song);
+  content.innerHTML = '';
+  const wrap = document.createElement('div');
+  wrap.className = 'fade-up';
+  const paraEl = document.createElement('p');
+  paraEl.className = 'para-text';
+  const cursor = document.createElement('span');
+  cursor.className = 'cursor';
+  cursorEl = cursor;
+  const skipBtn = document.createElement('button');
+  skipBtn.className = 'skip-btn';
+  skipBtn.textContent = '⏩ تخطي الكتابة';
+  wrap.appendChild(paraEl); wrap.appendChild(skipBtn);
+  content.appendChild(wrap);
+  typedEl = paraEl;
+  isTyping = true;
+  paraEl.appendChild(cursor);
+  startTyping();
+
+  skipBtn.addEventListener('click', () => {
+    if (!isTyping || skipBtn.disabled) return;
+    skipBtn.disabled = true;
+    clearInterval(typingTimer);
+    paraEl.textContent = fullText;
+    isTyping = false;
+    skipBtn.style.display = 'none';
+    showInputForm();
+  });
+}
+
+function startTyping() {
+  let i = 0;
+  const speed = Math.max(10, config.typingSpeed || 40);
+  typingTimer = setInterval(() => {
+    if (i < fullText.length) {
+      typedEl.insertBefore(document.createTextNode(fullText[i]), cursorEl);
+      i++;
+    } else {
+      clearInterval(typingTimer);
+      isTyping = false;
+      cursorEl.style.display = 'none';
+      const skipBtn = document.querySelector('.skip-btn');
+      if (skipBtn) skipBtn.style.display = 'none';
+      showInputForm();
+    }
+  }, speed);
+}
+
+function showInputForm() {
+  if (document.querySelector('.input-form')) return;
+  const content = $('content');
+  const form = document.createElement('div');
+  form.className = 'input-form fade-up';
+  const p = config.paragraphs[currentIndex] || {};
+  const question = (p.question || '').trim();
+
+  if (question) {
+    const qBox = document.createElement('div');
+    qBox.className = 'question-box';
+    qBox.innerHTML = `<div class="question-label">💌 سؤال مني</div><div class="question-text">${escapeHtml(question)}</div>`;
+    form.appendChild(qBox);
+  } else {
+    const prompt = document.createElement('div');
+    prompt.className = 'input-prompt';
+    prompt.textContent = config.continuePrompt || 'اكتبي رسالة عشان تكملي 💕';
+    form.appendChild(prompt);
+  }
+
+  const ta = document.createElement('textarea');
+  ta.className = 'input-box';
+  ta.placeholder = config.continuePlaceholder || 'اكتبي هنا...';
+  ta.rows = 3;
+
+  const btn = document.createElement('button');
+  btn.className = 'submit-btn';
+  btn.textContent = config.continueButton || 'كملي 💕';
+
+  const err = document.createElement('div');
+  err.className = 'error-msg';
+
+  form.appendChild(ta); form.appendChild(btn); form.appendChild(err);
+  content.appendChild(form);
+
+  setTimeout(() => {
+    try { form.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch(e) {}
+    ta.focus();
+  }, 150);
+
+  btn.addEventListener('click', () => {
+    if (btn.disabled) return;
+    const text = ta.value.trim();
+    if (!text) {
+      err.textContent = config.continueEmptyError || 'اكتبي حاجة الأول 🥺';
+      err.classList.add('show'); ta.focus(); return;
+    }
+    btn.disabled = true;
+    const qForSave = question || ('💭 رد على الفقرة ' + (currentIndex + 1));
+    answers.push({ question: qForSave, answer: text });
+
+    const subject = `💌 رد ${answers.length} من ${config.title || '—'}`;
+    const msg = `👤 الاسم: ${config.title || '—'}\n🕐 التاريخ: ${new Date().toLocaleString('ar-EG')}\n\n❓ السؤال ${answers.length}:\n${qForSave}\n\n💬 الجواب:\n${text}`;
+    sendImmediately(subject, msg);
+
+    if (currentIndex + 1 < config.paragraphs.length) {
+      transitionTo(() => showParagraph(currentIndex + 1));
+    } else {
+      transitionTo(showFinal);
+    }
+  });
+}
+
+function transitionTo(fn) {
+  const content = $('content');
+  content.style.opacity = '0';
+  setTimeout(() => { fn(); content.style.opacity = '1'; }, 260);
+}
+
+function showFinal() {
+  stopAudio();
+  currentIndex = config.paragraphs.length;
+  updateProgress();
+  const content = $('content');
+  content.innerHTML = '';
+  const f = config.final;
+  const box = document.createElement('div');
+  box.className = 'final-box fade-up';
+  box.innerHTML = `<div class="final-icon">💌</div><h2>${escapeHtml(f.title)}</h2><p class="input-prompt">${escapeHtml(f.prompt)}</p>`;
+
+  const ta = document.createElement('textarea');
+  ta.className = 'input-box';
+  ta.placeholder = f.placeholder;
+  ta.rows = 4;
+
+  const btn = document.createElement('button');
+  btn.className = 'submit-btn';
+  btn.textContent = f.button;
+
+  const err = document.createElement('div');
+  err.className = 'error-msg';
+
+  box.appendChild(ta); box.appendChild(btn); box.appendChild(err);
+  content.appendChild(box);
+
+  btn.addEventListener('click', () => {
+    if (btn.disabled) return;
+    const reply = ta.value.trim();
+    if (!reply) { err.textContent = f.emptyError; err.classList.add('show'); ta.focus(); return; }
+    btn.disabled = true;
+
+    const subject = `💌 الرسالة الأخيرة من ${config.title || '—'}`;
+    const msg = `👤 الاسم: ${config.title || '—'}\n🕐 التاريخ: ${new Date().toLocaleString('ar-EG')}\n\n📩 رسالتها الأخيرة:\n${reply}`;
+    sendImmediately(subject, msg);
+
+    transitionTo(() => showFinalDone(reply));
+  });
+  setTimeout(() => ta.focus(), 100);
+}
+
+function showFinalDone(reply) {
+  const content = $('content');
+  content.innerHTML = '';
+  const f = config.final;
+  const box = document.createElement('div');
+  box.className = 'final-box fade-up';
+  box.innerHTML = `<div class="final-icon">💗</div><h2>${escapeHtml(f.thanks)}</h2>`;
+
+  const status = document.createElement('div');
+  status.className = 'email-status'; status.id = 'emailStatus';
+  box.appendChild(status);
+  setTimeout(updateFinalStatus, 30);
+
+  if (answers.length > 0) {
+    const recap = document.createElement('div');
+    recap.className = 'answers-recap';
+    let html = '<h3>💗 إجاباتك</h3>';
+    answers.forEach(a => {
+      html += `<div class="answer-item"><div class="answer-q">${escapeHtml(a.question)}</div><div class="answer-a">${escapeHtml(a.answer)}</div></div>`;
+    });
+    recap.innerHTML = html;
+    box.appendChild(recap);
+  }
+
+  const card = document.createElement('div');
+  card.className = 'reply-card';
+  const text = document.createElement('p');
+  text.className = 'reply-text';
+  text.textContent = reply;
+  card.appendChild(text);
+
+  const actions = document.createElement('div');
+  actions.className = 'reply-actions';
+
+  const copyBtn = document.createElement('button');
+  copyBtn.textContent = '📋 انسخي رسالتك';
+  copyBtn.addEventListener('click', () => {
+    copyText(reply).then(() => { copyBtn.textContent = '✅ اتنسخت!'; setTimeout(() => copyBtn.textContent = '📋 انسخي رسالتك', 2000); }).catch(() => { copyBtn.textContent = '⚠️ اتعذر النسخ'; setTimeout(() => copyBtn.textContent = '📋 انسخي رسالتك', 2000); });
+  });
   actions.appendChild(copyBtn);
-  if(config.whatsappNumber&&config.whatsappNumber.trim()){const waBtn=document.createElement('button');waBtn.className='wa-btn';waBtn.textContent='📱 أرسليها واتساب';waBtn.addEventListener('click',()=>{const waNum=config.whatsappNumber.replace(/\D/g,'');let fullText=reply;if(answers.length>0){fullText='إجاباتي:\n'+answers.map(a=>'• '+a.question+'\n  '+a.answer).join('\n\n')+'\n\nرسالتي:\n'+reply;}window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(fullText)}`,'_blank');});actions.appendChild(waBtn);}
-  const againBtn=document.createElement('button');againBtn.textContent='✍️ اكتبي تاني';againBtn.addEventListener('click',()=>transitionTo(showFinal));actions.appendChild(againBtn);
-  card.appendChild(actions);box.appendChild(card);content.appendChild(box);
+
+  if (config.whatsappNumber && config.whatsappNumber.trim()) {
+    const waBtn = document.createElement('button');
+    waBtn.className = 'wa-btn';
+    waBtn.textContent = '📱 أرسليها واتساب';
+    waBtn.addEventListener('click', () => {
+      const waNum = config.whatsappNumber.replace(/\D/g, '');
+      let fullText = reply;
+      if (answers.length > 0) {
+        fullText = 'إجاباتي:\n' + answers.map(a => '• ' + a.question + '\n  ' + a.answer).join('\n\n') + '\n\nرسالتي:\n' + reply;
+      }
+      window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(fullText)}`, '_blank');
+    });
+    actions.appendChild(waBtn);
+  }
+
+  const againBtn = document.createElement('button');
+  againBtn.textContent = '✍️ اكتبي تاني';
+  againBtn.addEventListener('click', () => transitionTo(showFinal));
+  actions.appendChild(againBtn);
+
+  card.appendChild(actions);
+  box.appendChild(card);
+  content.appendChild(box);
 }
-if(IS_PREVIEW){
-  const bar=document.createElement('div');bar.className='preview-bar';
-  bar.innerHTML=`<button id="pvSkipAll">⏩ تخطي للمحتوى</button><button id="pvReset">🔄 من الأول</button>`;
+
+if (IS_PREVIEW) {
+  const bar = document.createElement('div');
+  bar.className = 'preview-bar';
+  bar.innerHTML = `
+    <button id="pvSkipAll">⏩ تخطي للمحتوى</button>
+    <button id="pvReset">🔄 من الأول</button>
+  `;
   document.body.appendChild(bar);
-  $('pvSkipAll').addEventListener('click',()=>{clearInterval(countdownTimer);passwordPassed=true;hasStarted=true;renderApp();});
-  $('pvReset').addEventListener('click',()=>{if(countdownTimer)clearInterval(countdownTimer);passwordStage=0;passwordPassed=false;hasStarted=false;renderApp();});
+  $('pvSkipAll').addEventListener('click', () => {
+    clearInterval(countdownTimer); countdownTimer = null;
+    passwordPassed = true; hasStarted = true; renderApp();
+  });
+  $('pvReset').addEventListener('click', () => {
+    if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+    passwordStage = 0; passwordPassed = false; hasStarted = false; renderApp();
+  });
 }
+
 renderApp();
 flushPendingQueue();
 </script>
