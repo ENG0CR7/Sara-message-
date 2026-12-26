@@ -312,22 +312,22 @@ body[data-theme="y2k"]{
   --btn-radius:999px;--input-radius:18px;
 }
 body[data-theme="y2k"] .card{
-  border:1px solid rgba(255,255,255,.38);
-  background:linear-gradient(145deg,rgba(38,25,65,.94),rgba(17,18,39,.92));
+  border:1px solid rgba(var(--gold-rgb),.38);
+  background:linear-gradient(145deg,rgba(var(--bg-rgb),.96),rgba(var(--bg-rgb),.82));
   box-shadow:0 24px 80px rgba(130,75,255,.22),0 0 34px rgba(91,245,220,.10),inset 0 1px 0 rgba(255,255,255,.22);
 }
 body[data-theme="y2k"] .card::before{
-  height:3px;background:linear-gradient(90deg,#65f5dc,#c78bff,#ff77bd,#65f5dc);
-  box-shadow:0 0 20px rgba(101,245,220,.55);
+  height:3px;background:linear-gradient(90deg,var(--gold),var(--rose),var(--gold-light),var(--gold));
+  box-shadow:0 0 20px rgba(var(--gold-rgb),.45);
 }
 body[data-theme="y2k"] .header h1{
   font-family:'Tajawal',sans-serif;font-weight:900;letter-spacing:-1px;
-  text-shadow:0 0 24px rgba(199,139,255,.35);
+  text-shadow:0 0 24px rgba(var(--rose-rgb),.35);
 }
 body[data-theme="y2k"] .heart{filter:drop-shadow(0 0 14px #c78bff);}
 body[data-theme="y2k"] .submit-btn{
-  color:#17142a;background:linear-gradient(100deg,#65f5dc,#c78bff 55%,#ff91c8);
-  box-shadow:0 10px 30px rgba(199,139,255,.25);font-weight:900;
+  color:var(--bg-base);background:linear-gradient(100deg,var(--gold),var(--rose) 55%,var(--gold-light));
+  box-shadow:0 10px 30px rgba(var(--gold-rgb),.25);font-weight:900;
 }
 body[data-theme="y2k"] .question-box{
   border:1px solid rgba(101,245,220,.34);background:rgba(101,245,220,.07);
@@ -535,7 +535,7 @@ body[data-theme="cinematic"] .question-box{border-radius:2px;background:rgba(212
 body[data-theme="cinematic"] .input-box{border-radius:2px;background:rgba(255,255,255,.04);}
 
 /* User-controlled per-template design overrides */
-body .card{border-radius:var(--user-card-radius, var(--card-radius));}
+body .card{border-radius:var(--user-card-radius, var(--card-radius));max-width:var(--user-card-max,var(--card-max));}
 body .para-text{font-size:var(--user-font-size, 1.25rem);}
 body .card{padding:var(--user-card-spacing, var(--card-pad));}
 
@@ -554,6 +554,47 @@ body .card{padding:var(--user-card-spacing, var(--card-pad));}
   .countdown-grid{grid-template-columns:repeat(2,1fr);}
   .countdown-num{font-size:1.9rem;}
 }
+
+/* DISTINCT LAYOUT SYSTEMS — each theme changes composition, not only palette */
+body[data-theme] .card{border-radius:var(--user-card-radius,var(--card-radius));padding:var(--user-card-spacing,var(--card-pad));max-width:var(--user-card-max,var(--card-max));}
+body[data-theme] .para-text{font-size:var(--user-font-size,1.25rem);}
+body[data-theme="romantic"] .card{max-width:590px;border-radius:48px 48px 30px 30px;}
+body[data-theme="romantic"] .header{padding:14px 10px 20px;border-bottom:1px dashed rgba(var(--rose-rgb),.35);}
+body[data-theme="modern"] .card{max-width:820px;display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);column-gap:34px;align-items:start;}
+body[data-theme="modern"] .card>.header{grid-column:1;grid-row:1 / span 3;position:sticky;top:30px;padding-top:28px;border-left:1px solid rgba(var(--gold-rgb),.4);padding-left:22px;}
+body[data-theme="modern"] .card>.progress,body[data-theme="modern"] .card>.content{grid-column:2;}
+body[data-theme="night"] .card{max-width:680px;border-radius:8px 38px 8px 38px;outline:1px solid rgba(var(--gold-rgb),.16);outline-offset:9px;}
+body[data-theme="night"] .header{padding-bottom:18px;border-bottom:1px solid rgba(var(--gold-rgb),.22);}
+body[data-theme="y2k"] .card{max-width:700px;border-radius:34px 10px 34px 10px;transform:rotate(-.35deg);}
+body[data-theme="y2k"] .header h1{display:block;padding:8px 14px;border:1px solid rgba(var(--gold-rgb),.45);border-radius:14px;}
+body[data-theme="editorial"] .card{max-width:780px;border-radius:0;padding:clamp(28px,6vw,64px);box-shadow:14px 14px 0 rgba(0,0,0,.13);}
+body[data-theme="editorial"] .header{display:grid;grid-template-columns:1fr auto;text-align:right;align-items:end;gap:10px;}
+body[data-theme="editorial"] .header h1{grid-column:1/-1;order:2;}
+body[data-theme="editorial"] .header .sub{order:1;border-top:3px solid var(--gold);padding-top:8px;}
+body[data-theme="scrapbook"] .card{max-width:650px;border:2px dashed rgba(var(--rose-rgb),.7);border-radius:9px 28px 12px 24px;transform:rotate(.35deg);}
+body[data-theme="scrapbook"] .card::after{content:'✦  made of little moments  ✦';position:absolute;bottom:10px;left:14px;font-size:.65rem;letter-spacing:2px;color:var(--rose);opacity:.65;}
+body[data-theme="moon"]{--font-title:'Amiri',serif;--font-body:'Cairo',sans-serif;--card-radius:30px;--card-pad:30px 26px;background-image:var(--user-bg);}
+body[data-theme="moon"] #deco{background:radial-gradient(ellipse at 50% 100%,rgba(85,113,180,.14),transparent 55%);}
+body[data-theme="moon"] .card{max-width:690px;background:rgba(9,17,39,.76);border:1px solid rgba(216,200,255,.24);border-radius:28px;box-shadow:0 30px 100px rgba(0,0,0,.48),0 0 55px rgba(121,167,216,.12);}
+body[data-theme="moon"] .card::before{height:1px;background:linear-gradient(90deg,transparent,#d8c8ff,#79a7d8,transparent);}
+body[data-theme="moon"] .header h1{font-size:clamp(2rem,6vw,3rem);text-shadow:0 0 24px rgba(216,200,255,.24);}
+body[data-theme="moon"] .para-text{text-align:center;font-size:1.32rem;line-height:2.2;}
+body[data-theme="moon"] .countdown-item{background:rgba(var(--gold-rgb),.06);border-color:rgba(var(--gold-rgb),.3);border-radius:50% 50% 18px 18px;}
+body[data-theme="moon"] .cursor{width:3px;background:var(--gold-light);box-shadow:0 0 15px var(--gold-light);}
+.moon-fishing-scene{height:190px;max-width:440px;margin:0 auto 8px;position:relative;overflow:visible;}
+.moon-fishing-scene svg{width:100%;height:100%;overflow:visible;}
+.moon-fishing-scene .moon-shape{fill:var(--gold-light);filter:drop-shadow(0 0 24px rgba(var(--gold-rgb),.35));}
+.moon-fishing-scene .fisher{fill:var(--bg-base);stroke:var(--gold);stroke-width:2;}
+.moon-fishing-scene .rod{fill:none;stroke:var(--gold);stroke-width:2.2;stroke-linecap:round;}
+.moon-fishing-scene .line{stroke:var(--rose-light);stroke-width:1.3;stroke-dasharray:3 4;animation:lineDrift 3s ease-in-out infinite;}
+.moon-fishing-scene .heart-float{transform-origin:center;animation:heartBob 2.8s ease-in-out infinite;filter:drop-shadow(0 0 12px #ff8cb8);}
+.moon-fishing-scene .scene-star{fill:var(--gold-light);animation:twinkle 2.8s ease-in-out infinite;}
+@keyframes heartBob{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(8px) rotate(8deg)}}
+@keyframes lineDrift{0%,100%{stroke-dashoffset:0}50%{stroke-dashoffset:14}}
+body[data-theme="moon"] .word-reveal{display:inline-block;animation:wordRise .45s cubic-bezier(.2,.8,.2,1) both;}
+@keyframes wordRise{from{opacity:0;transform:translateY(10px);filter:blur(4px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@media(max-width:640px){body[data-theme="modern"] .card{display:block;}body[data-theme="modern"] .card>.header{position:static;border-left:0;padding:0;text-align:right;}body[data-theme="modern"] .card>.progress,body[data-theme="modern"] .card>.content{grid-column:auto;} .moon-fishing-scene{height:155px;}}
+
 </style>
 </head>
 <body>
@@ -567,7 +608,7 @@ const ONESIGNAL_APP_ID = 'd8392420-8a42-46a9-a8c1-fb02640b0d49';
 const IS_PREVIEW = !!window.__PREVIEW_MODE__;
 
 /* __CONFIG_START__ */
-const DEFAULT_CONFIG = {"title":"ساره علاء","subtitle":"رسالة من القلب","password":"٠٠٠","backgroundImage":"","theme":"moon","countdownEnabled":false,"countdownTarget":"2026-12-28T17:46:00.000Z","countdownMessage":"استنى شوية... الرسالة جاية 💗","colors":{"bg":"#080f24","accent":"#d8c8ff","primary":"#79a7d8","text":"#f2efff"},"paragraphs":[{"text":"ساره...\n\nعايزك تعرفي حاجة، يمكن عمري ما قلتها لحد قبل كده. من يوم ما عرفتك وأنا حاسس إن في حاجة في حياتي اتغيرت، حاجة مش عارف أوصفها بالظبط، بس حاسس بيها. يمكن الكلام بينا قليل، يمكن الشهر كله بيعدي وأنا مستني اليوم اللي نتكلم فيه، بس الحقيقة إن أيامي كلها بتبقى مستنية اللحظة دي. لما بتيجي، بحس إن الدنيا كلها بتهدى، وإن الوقت بيقف شوية عشاني عشان أقدر أسمعك وأتكلم معاك.\n\nمش عارف إنتِ حاسة بده ولا لأ، بس أنا بحس. بحس إن كلامنا حتى لو قليل، بيبقى ليه وزن مختلف. كل كلمة بتقوليها بتفضل في وداني أيام، وبفتكرها لما أكون لوحدي، وببتسم من غير ما أحس.","question":"إيه اللي بتحسيه لما بنتكلم؟ يعني لما بييجي اليوم اللي نتكلم فيه، إيه أول حاجة بتيجي في بالك؟","song":"https://videotourl.com/audio/1797779433635-3c4e5a65-8fc1-4f83-afa9-e593b1ac4759.mp3","songName":"1797779433635-3c4e5a65-8fc1-4f83-afa9-e593b1ac4759.mp3"}],"final":{"title":"دورك دلوقتي 💌","prompt":"اكتبيلي أي حاجة في بالك... أنا مستني أقراها 💗","placeholder":"اكتبي رسالتك هنا...","button":"أرسلي 💌","thanks":"وصلتني رسالتك 💗","emptyError":"اكتبي حاجة يا ساره 🥺"},"continuePrompt":"اكتبي أي حاجة عشان تكملي 💕","continuePlaceholder":"اكتبي هنا...","continueButton":"كملي 💕","continueEmptyError":"اكتبي حاجة الأول 🥺","typingSpeed":160,"whatsappNumber":"","themeSettings":{"romantic":{"colors":{"bg":"#231f26","accent":"#c9b59c","primary":"#b8929e","text":"#ede7e3"},"backgroundImage":"","design":{"radius":34,"scale":1.04,"spacing":36,"width":620,"font":"amiri"}},"modern":{"colors":{"bg":"#f4f3ef","accent":"#9b765e","primary":"#b9a18d","text":"#282725"},"backgroundImage":"","design":{"radius":18,"scale":1,"spacing":42,"width":820,"font":"tajawal"}},"night":{"colors":{"bg":"#0b1224","accent":"#e9c978","primary":"#7185d8","text":"#edf1ff"},"backgroundImage":"","design":{"radius":22,"scale":1.03,"spacing":36,"width":680,"font":"amiri"}},"y2k":{"colors":{"bg":"#17152b","accent":"#65f5dc","primary":"#c78bff","text":"#f7efff"},"backgroundImage":"","design":{"radius":30,"scale":1.06,"spacing":34,"width":700,"font":"tajawal"}},"editorial":{"colors":{"bg":"#fffaf2","accent":"#ef654f","primary":"#252525","text":"#24211f"},"backgroundImage":"","design":{"radius":5,"scale":1.05,"spacing":44,"width":780,"font":"tajawal"}},"scrapbook":{"colors":{"bg":"#f8edf2","accent":"#9879b5","primary":"#d99ab2","text":"#493d50"},"backgroundImage":"","design":{"radius":26,"scale":1.03,"spacing":34,"width":650,"font":"cairo"}},"moon":{"colors":{"bg":"#080f24","accent":"#d8c8ff","primary":"#79a7d8","text":"#f2efff"},"backgroundImage":"","design":{"radius":30,"scale":1.04,"spacing":32,"width":690,"font":"amiri"}}},"themeSettingsVersion":1,"congratsText":"استني"};
+const DEFAULT_CONFIG = {"title":"ساره علاء","subtitle":"رسالة من القلب","password":"ساره","backgroundImage":"","theme":"classic","countdownEnabled":false,"countdownTarget":"","countdownMessage":"استنى شوية... الرسالة جاية 💗","congratsText":"عقبال إمضتك في كتب الكتاب","colors":{"bg":"#231f26","accent":"#c9b59c","primary":"#b8929e","text":"#ede7e3"},"paragraphs":[{"text":"ساره...\n\nعايزك تعرفي حاجة، يمكن عمري ما قلتها لحد قبل كده. من يوم ما عرفتك وأنا حاسس إن في حاجة في حياتي اتغيرت، حاجة مش عارف أوصفها بالظبط، بس حاسس بيها. يمكن الكلام بينا قليل، يمكن الشهر كله بيعدي وأنا مستني اليوم اللي نتكلم فيه، بس الحقيقة إن أيامي كلها بتبقى مستنية اللحظة دي. لما بتيجي، بحس إن الدنيا كلها بتهدى، وإن الوقت بيقف شوية عشاني عشان أقدر أسمعك وأتكلم معاك.\n\nمش عارف إنتِ حاسة بده ولا لأ، بس أنا بحس. بحس إن كلامنا حتى لو قليل، بيبقى ليه وزن مختلف. كل كلمة بتقوليها بتفضل في وداني أيام، وبفتكرها لما أكون لوحدي، وببتسم من غير ما أحس.","question":"إيه اللي بتحسيه لما بنتكلم؟ يعني لما بييجي اليوم اللي نتكلم فيه، إيه أول حاجة بتيجي في بالك؟","song":"https://videotourl.com/audio/1797779433635-3c4e5a65-8fc1-4f83-afa9-e593b1ac4759.mp3","songName":"1797779433635-3c4e5a65-8fc1-4f83-afa9-e593b1ac4759.mp3"},{"text":"عايزك تعرفي إن أكتر حاجة خلاني متمسك بيكي ومصمم على كلامنا، إنك بنت محترمة. والله العظيم مش مجاملة، ده اللي أنا حاسه من جوّه. البنت اللي بتحافظ على نفسها، وبتحدد حدودها، وبتعرف تقول \"لأ\" في وقت المفروض تقول فيه \"لأ\"، دي البنت اللي تستاهل الواحد يستنى عشانها.","question":"إيه أكتر حاجة بتحسي إنها بتخليكي مختلفة عن غيرك؟","song":"https://videotourl.com/audio/1797779738973-e6538217-a70f-40e1-887e-25493878f732.mp3","songName":"1797779738973-e6538217-a70f-40e1-887e-25493878f732.mp3"},{"text":"ساره، أنا مش عايز أقولك كلام حلو وخلاص، أنا عايزك تعرفي الحقيقة. الحقيقة إنك من أجمل البنات اللي شفتهم في حياتي. والله مش عشان أقولك كلام يفرحك، بس أنا شايفك كده بجد. جمالك مش بس في شكلك، جمالك في حاجات كتير أوي.","question":"لو حد سألك \"إيه أكتر حاجة بتحبيها في نفسك؟\" هتقولي إيه؟","song":"https://videotourl.com/audio/1797780060262-5434bc76-309e-4ac2-9a95-c54dfc4de63f.mp3","songName":"1797780060262-5434bc76-309e-4ac2-9a95-c54dfc4de63f.mp3"},{"text":"وأخيراً يا ساره...\n\nأنا مش عايز منك حاجة، ومش عايز أضغط عليكي في حاجة. أنا عارف إن كلامنا قليل، وأنا راضي بده، بل ومبسوط بيه. لأني حاسس إن الكلام القليل ده أحسن من كلام كتير من غير إحساس.","question":"إيه أكتر حاجة نفسك تحققيها في حياتك؟","song":"https://videotourl.com/audio/1797780126063-28d0cfa9-3317-431c-bfde-5f25e0ad3aca.mp3","songName":"1797780126063-28d0cfa9-3317-431c-bfde-5f25e0ad3aca.mp3"}],"final":{"title":"دورك دلوقتي 💌","prompt":"اكتبيلي أي حاجة في بالك... أنا مستني أقراها 💗","placeholder":"اكتبي رسالتك هنا...","button":"أرسلي 💌","thanks":"وصلتني رسالتك 💗","emptyError":"اكتبي حاجة يا ساره 🥺"},"continuePrompt":"اكتبي أي حاجة عشان تكملي 💕","continuePlaceholder":"اكتبي هنا...","continueButton":"كملي 💕","continueEmptyError":"اكتبي حاجة الأول 🥺","typingSpeed":160,"whatsappNumber":""};
 /* __CONFIG_END__ */
 
 const WEB3FORMS_ACCESS_KEY = 'cf72178b-f9b5-422e-ac20-f895a654a2a8';
@@ -591,7 +632,8 @@ const THEME_COLORS = {
   cinematic: { bg:'#0a0a0c', accent:'#d4af37', primary:'#c0392b', text:'#f5f5f5' },
   y2k:       { bg:'#17152b', accent:'#65f5dc', primary:'#c78bff', text:'#f7efff' },
   editorial:{ bg:'#fffaf2', accent:'#ff5b4a', primary:'#171717', text:'#24211f' },
-  scrapbook:{ bg:'#f6eaf0', accent:'#9474b7', primary:'#d58ca8', text:'#493d50' }
+  scrapbook:{ bg:'#f6eaf0', accent:'#9474b7', primary:'#d58ca8', text:'#493d50' },
+  moon:{ bg:'#080f24', accent:'#d8c8ff', primary:'#79a7d8', text:'#f2efff' }
 };
 
 function $(id) { return document.getElementById(id); }
@@ -672,6 +714,8 @@ function buildDeco(theme) {
       animationDelay: (Math.random()*4) + 's',
       fontSize: (0.5 + Math.random()*1.1) + 'rem'
     });
+  } else if (theme === 'moon') {
+    for (let i = 0; i < 54; i++) add('star', i % 4 ? '✦' : '·', {left: Math.random()*100+'%', top: Math.random()*100+'%', animationDelay:(Math.random()*4)+'s', fontSize:(.45+Math.random()*.9)+'rem'});
   } else if (theme === 'scrapbook') {
     const stickers = ['✿','★','♡','✦'];
     for (let i = 0; i < 12; i++) add('sparkle', stickers[i % stickers.length], {
@@ -730,6 +774,12 @@ function applyThemeAndColors(cfg) {
   if (radius !== null) root.setProperty('--user-card-radius', radius + 'px'); else root.removeProperty('--user-card-radius');
   root.setProperty('--user-font-size', (1.25 * scale).toFixed(3) + 'rem');
   if (spacing !== null) root.setProperty('--user-card-spacing', spacing + 'px'); else root.removeProperty('--user-card-spacing');
+  const width=Number.isFinite(Number(design.width))?Math.max(460,Math.min(980,Number(design.width))):null;
+  if(width!==null) root.setProperty('--user-card-max',width+'px'); else root.removeProperty('--user-card-max');
+  const fontMap={cairo:"'Cairo',Tahoma,sans-serif",amiri:"'Amiri',serif",tajawal:"'Tajawal',sans-serif",reem:"'Reem Kufi',sans-serif"};
+  const chosenFont=fontMap[design.font]||null;
+  if(chosenFont){document.body.style.setProperty('--font-main',chosenFont);document.body.style.setProperty('--font-title',chosenFont);document.body.style.setProperty('--font-body',chosenFont);}
+  else {['--font-main','--font-title','--font-body'].forEach(k=>document.body.style.removeProperty(k));}
   buildDeco(theme);
 }
 
@@ -741,6 +791,7 @@ let answers = [];
 let passwordStage = 0;
 let passwordPassed = false;
 let countdownTimer = null;
+let countdownVisibilityHandler = null;
 
 let pendingSends = 0;
 let successfulSends = 0;
@@ -907,10 +958,28 @@ function updateFinalStatus() {
 
 const app = $('app');
 
+function createMoonFishingScene(){
+  const scene=document.createElement('div');scene.className='moon-fishing-scene';scene.setAttribute('aria-label','شخص يجلس على هلال ويلقي صنارة نحو قلب');
+  scene.innerHTML=`<svg viewBox="0 0 440 190" role="img" aria-hidden="true">
+    <defs><linearGradient id="moonGlow" x1="0" x2="1"><stop offset="0" stop-color="#f5e8ff"/><stop offset="1" stop-color="#9cb7ee"/></linearGradient></defs>
+    <circle class="scene-star" cx="56" cy="42" r="2"/><circle class="scene-star" cx="360" cy="28" r="2.5"/><circle class="scene-star" cx="315" cy="84" r="1.8"/><circle class="scene-star" cx="104" cy="112" r="1.6"/>
+    <path class="moon-shape" d="M178 132a66 66 0 1 0 91-91 54 54 0 1 1-91 91Z"/>
+    <g class="fisher"><circle cx="210" cy="62" r="9"/><path d="M205 73q-14 10-11 26l16 8 12-16-5-16Z"/><path d="M199 99l-15 12 24 3 12-10"/><path d="M212 106l21 7 8-5"/></g>
+    <path class="rod" d="M216 76 Q258 13 302 26"/><path class="line" d="M302 26 Q330 65 326 108"/>
+    <g class="heart-float"><path d="M326 111 C316 99 299 109 306 122 L326 141 L346 122 C353 109 336 99 326 111Z" fill="var(--rose)"/></g>
+    <path d="M26 160 Q220 145 414 160" fill="none" stroke="rgba(169,201,244,.18)" stroke-width="1"/>
+  </svg>`;
+  return scene;
+}
+
 function renderApp() {
+  const cdTargetNow=getCountdownTargetMs();
+  if(config.countdownEnabled && Number.isFinite(cdTargetNow) && cdTargetNow<=Date.now()) hasStarted=true;
   stopAudio();
   clearInterval(typingTimer);
   clearInterval(countdownTimer);
+  countdownTimer=null;
+  if(countdownVisibilityHandler){document.removeEventListener('visibilitychange',countdownVisibilityHandler);countdownVisibilityHandler=null;}
   answers = [];
   resetSendTracking();
   applyThemeAndColors(config);
@@ -922,6 +991,7 @@ function renderApp() {
 
   const card = document.createElement('div');
   card.className = 'card';
+  if(config.theme==='moon') card.appendChild(createMoonFishingScene());
   const header = document.createElement('div');
   header.className = 'header';
   header.innerHTML = `<div class="heart">💗</div><h1>${escapeHtml(config.title)}</h1><div class="sub">${escapeHtml(config.subtitle)}</div>`;
@@ -949,14 +1019,32 @@ function renderApp() {
   showParagraph(0);
 }
 
+function getCountdownTargetMs(){
+  const raw=config && config.countdownTarget;
+  if(raw===null || raw===undefined || raw==='') return NaN;
+  if(typeof raw==='number' || /^\d{10,13}$/.test(String(raw))){
+    const n=Number(raw); return String(raw).length===10?n*1000:n;
+  }
+  const value=String(raw).trim();
+  // datetime-local has no timezone: interpret it in the creator/viewer's local timezone.
+  const local=value.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/);
+  if(local){
+    const [,y,mo,d,h,mi,se='0']=local;
+    const date=new Date(Number(y),Number(mo)-1,Number(d),Number(h),Number(mi),Number(se),0);
+    if(date.getFullYear()!==Number(y)||date.getMonth()!==Number(mo)-1||date.getDate()!==Number(d)||date.getHours()!==Number(h)||date.getMinutes()!==Number(mi)) return NaN;
+    return date.getTime();
+  }
+  return Date.parse(value);
+}
 function isCountdownActive() {
-  if (!config.countdownEnabled || !config.countdownTarget) return false;
-  const target = new Date(config.countdownTarget).getTime();
-  return !isNaN(target) && target > Date.now();
+  if (!config.countdownEnabled) return false;
+  const target=getCountdownTargetMs();
+  return Number.isFinite(target) && target > Date.now();
 }
 
 function renderCountdownScreen() {
-  const target = new Date(config.countdownTarget).getTime();
+  const target = getCountdownTargetMs();
+  if(!Number.isFinite(target) || target<=Date.now()){renderApp();return;}
   const card = document.createElement('div');
   card.className = 'card';
   const box = document.createElement('div');
@@ -976,15 +1064,16 @@ function renderCountdownScreen() {
     const skip = document.createElement('button');
     skip.className = 'skip-btn';
     skip.textContent = '⏩ تخطي العد (معاينة)';
-    skip.addEventListener('click', () => { clearInterval(countdownTimer); renderApp(); });
+    skip.addEventListener('click', () => { clearInterval(countdownTimer); hasStarted=true; renderApp(); });
     box.appendChild(skip);
   }
   card.appendChild(box);
   app.appendChild(card);
 
   function tick() {
+    if(!document.getElementById('cdDays')) return;
     const diff = target - Date.now();
-    if (diff <= 0) { clearInterval(countdownTimer); countdownTimer = null; renderApp(); return; }
+    if (diff <= 0) { clearInterval(countdownTimer); countdownTimer = null; hasStarted=true; renderApp(); return; }
     const days = Math.floor(diff / (1000*60*60*24));
     const hours = Math.floor((diff / (1000*60*60)) % 24);
     const mins = Math.floor((diff / (1000*60)) % 60);
@@ -995,7 +1084,10 @@ function renderCountdownScreen() {
     if ($('cdSecs')) $('cdSecs').textContent = secs;
   }
   tick();
-  countdownTimer = setInterval(tick, 1000);
+  countdownTimer = setInterval(tick, 250);
+  if(countdownVisibilityHandler) document.removeEventListener('visibilitychange',countdownVisibilityHandler);
+  countdownVisibilityHandler=()=>{ if(!document.hidden && document.getElementById('cdDays')) tick(); };
+  document.addEventListener('visibilitychange',countdownVisibilityHandler);
 }
 
 function renderPasswordScreen() {
@@ -1080,7 +1172,7 @@ function showCongratsScreen() {
   overlay.appendChild(hearts);
   const content = document.createElement('div');
   content.className = 'congrats-content';
-  content.innerHTML = `<div class="congrats-icon">💍</div><h2 class="congrats-text">عقبال امضتك في كتب الكتاب</h2><button class="congrats-btn" id="ameenBtn">آمين 🤍</button>`;
+  content.innerHTML = `<div class="congrats-icon">💍</div><h2 class="congrats-text">${escapeHtml(config.congratsText || 'عقبال إمضتك في كتب الكتاب')}</h2><button class="congrats-btn" id="ameenBtn">آمين 🤍</button>`;
   overlay.appendChild(content);
   document.body.appendChild(overlay);
   if (navigator.vibrate) navigator.vibrate([30, 80, 30]);
@@ -1144,15 +1236,21 @@ function showParagraph(index) {
 
 function startTyping() {
   let i = 0;
-  const speed = Math.max(10, config.typingSpeed || 40);
+  const wordMode=config.theme==='moon';
+  const tokens=wordMode ? (fullText.match(/\s+|[^\s]+/g)||[]) : null;
+  const speed = wordMode ? Math.max(180, (config.typingSpeed||160)*1.45) : Math.max(10, config.typingSpeed || 40);
   typingTimer = setInterval(() => {
-    if (i < fullText.length) {
-      typedEl.insertBefore(document.createTextNode(fullText[i]), cursorEl);
-      i++;
+    const hasMore=wordMode ? i<tokens.length : i<fullText.length;
+    if (hasMore) {
+      if(wordMode){
+        const token=tokens[i++];
+        if(/^\s+$/.test(token)) typedEl.insertBefore(document.createTextNode(token),cursorEl);
+        else {const word=document.createElement('span');word.className='word-reveal';word.textContent=token;typedEl.insertBefore(word,cursorEl);}
+      } else {typedEl.insertBefore(document.createTextNode(fullText[i]),cursorEl);i++;}
     } else {
-      clearInterval(typingTimer);
+      clearInterval(typingTimer); typingTimer=null;
       isTyping = false;
-      cursorEl.style.display = 'none';
+      if(cursorEl) cursorEl.style.display = 'none';
       const skipBtn = document.querySelector('.skip-btn');
       if (skipBtn) skipBtn.style.display = 'none';
       showInputForm();

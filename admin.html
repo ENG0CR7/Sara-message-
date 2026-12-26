@@ -161,7 +161,8 @@ body{font-family:'Cairo',sans-serif;background:#231f26;color:var(--text);min-hei
         </div>
         <div class="sec"><label>تاريخ ووقت فتح الرسالة:</label><input id="cdTarget" type="datetime-local"></div>
         <div class="sec"><label>رسالة تحت العد التنازلي:</label><input id="cdMessage" type="text" placeholder="استنى شوية... الرسالة جاية 💗"></div>
-        <div class="hint">💡 لما الوقت يخلص، الصفحة هتفتح تلقائيًا. لو الزائر فتح بعد الوقت، هيدخل على طول.</div>
+        <div class="hint">💡 التاريخ بيتحسب بالتوقيت المحلي للجهاز. عند انتهاء الوقت هتفتح الرسالة تلقائيًا، حتى لو الصفحة كانت في الخلفية.</div>
+        <div id="cdValidation" class="status info" style="display:none"></div>
       </div>
 
       <!-- التصميم والألوان -->
@@ -199,11 +200,16 @@ body{font-family:'Cairo',sans-serif;background:#231f26;color:var(--text);min-hei
         <div class="sec"><label>استدارة الكارت: <b id="radiusValue">34px</b></label><input id="themeRadius" type="range" min="0" max="60" value="34"></div>
         <div class="sec"><label>حجم الخط: <b id="scaleValue">100%</b></label><input id="themeScale" type="range" min="85" max="125" value="100"></div>
         <div class="sec"><label>المساحات الداخلية: <b id="spacingValue">36px</b></label><input id="themeSpacing" type="range" min="18" max="52" value="36"></div>
+        <div class="sec"><label>عرض التصميم: <b id="widthValue">620px</b></label><input id="themeWidth" type="range" min="460" max="980" step="10" value="620"></div>
+        <div class="sec"><label>خط القالب:</label><select id="themeFont" style="width:100%;padding:10px;border-radius:9px;border:1.5px solid var(--inp-b);background:var(--inp);color:var(--text);font-family:inherit"><option value="cairo">Cairo — واضح</option><option value="amiri">Amiri — كلاسيكي</option><option value="tajawal">Tajawal — عصري</option><option value="reem">Reem Kufi — هندسي</option></select></div>
         <button class="add-btn" id="resetThemeDesign">↺ استعادة تصميم القالب الأصلي</button>
       </div>
 
       <!-- الأخيرة -->
       <div class="tab-c" data-tab="final">
+        <h3>💍 جملة التهنئة</h3>
+        <div class="sec"><label>الجملة التي تظهر بعد كلمة السر:</label><input id="congratsText" type="text" placeholder="عقبال إمضتك في كتب الكتاب"></div>
+        <div class="hint">تقدر تغيّر الجملة دي من هنا، وهتتحدث في صفحة الرسالة بعد الحفظ أو التنزيل.</div>
         <h3>💌 الرسالة الأخيرة</h3>
         <div class="sec"><label>العنوان:</label><input id="fTitle" type="text"></div>
         <div class="sec"><label>النص:</label><input id="fPrompt" type="text"></div>
@@ -277,12 +283,13 @@ const ONESIGNAL_REST_KEY = 'os_v2_app_3a4siiekijdktkgb7mbgicynjgep47hmxilewteppv
 const GITHUB_API = 'https://api.github.com';
 
 const THEMES = {
-  romantic:  { name:'🌷 Soft Romance', desc:'ناعم ودافي — وردي هادي ورسالة قريبة للقلب', colors:{bg:'#fff1f4',accent:'#b85d78',primary:'#e7a7b8',text:'#492d37'}, design:{radius:34,scale:1.04,spacing:36} },
-  modern:    { name:'🤍 Clean Studio', desc:'نضيف وراقي — مساحات واسعة وتايبوغرافي واضح', colors:{bg:'#f4f3ef',accent:'#9b765e',primary:'#b9a18d',text:'#282725'}, design:{radius:18,scale:1,spacing:42} },
-  night:     { name:'🌌 Midnight', desc:'ليلي هادي — كحلي عميق ونجوم ولمسات ذهبية', colors:{bg:'#0b1224',accent:'#e9c978',primary:'#7185d8',text:'#edf1ff'}, design:{radius:22,scale:1.03,spacing:36} },
-  y2k:       { name:'🪩 Y2K Future', desc:'Gen Z جريء — كروم ونيون وتفاصيل لامعة', colors:{bg:'#17152b',accent:'#65f5dc',primary:'#c78bff',text:'#f7efff'}, design:{radius:30,scale:1.06,spacing:34} },
-  editorial: { name:'📰 The Editorial', desc:'ستايل مجلة — أبيض دافئ وعناوين قوية وتباين', colors:{bg:'#fffaf2',accent:'#ef654f',primary:'#252525',text:'#24211f'}, design:{radius:5,scale:1.05,spacing:44} },
-  scrapbook: { name:'🎀 Memory Board', desc:'كولاج شخصي — ستيكرز وورق وألوان باستيل', colors:{bg:'#f8edf2',accent:'#9879b5',primary:'#d99ab2',text:'#493d50'}, design:{radius:26,scale:1.03,spacing:34} }
+  romantic:  { name:'🌷 Soft Romance', desc:'ناعم ودافي — وردي هادي ورسالة قريبة للقلب', colors:{bg:'#fff1f4',accent:'#b85d78',primary:'#e7a7b8',text:'#492d37'}, design:{radius:34,scale:1.04,spacing:36,width:620,font:'amiri'} },
+  modern:    { name:'🤍 Clean Studio', desc:'نضيف وراقي — مساحات واسعة وتايبوغرافي واضح', colors:{bg:'#f4f3ef',accent:'#9b765e',primary:'#b9a18d',text:'#282725'}, design:{radius:18,scale:1,spacing:42,width:820,font:'tajawal'} },
+  night:     { name:'🌌 Midnight', desc:'ليلي هادي — كحلي عميق ونجوم ولمسات ذهبية', colors:{bg:'#0b1224',accent:'#e9c978',primary:'#7185d8',text:'#edf1ff'}, design:{radius:22,scale:1.03,spacing:36,width:680,font:'amiri'} },
+  y2k:       { name:'🪩 Y2K Future', desc:'Gen Z جريء — كروم ونيون وتفاصيل لامعة', colors:{bg:'#17152b',accent:'#65f5dc',primary:'#c78bff',text:'#f7efff'}, design:{radius:30,scale:1.06,spacing:34,width:700,font:'tajawal'} },
+  editorial: { name:'📰 The Editorial', desc:'ستايل مجلة — أبيض دافئ وعناوين قوية وتباين', colors:{bg:'#fffaf2',accent:'#ef654f',primary:'#252525',text:'#24211f'}, design:{radius:5,scale:1.05,spacing:44,width:780,font:'tajawal'} },
+  scrapbook: { name:'🎀 Memory Board', desc:'كولاج شخصي — ستيكرز وورق وألوان باستيل', colors:{bg:'#f8edf2',accent:'#9879b5',primary:'#d99ab2',text:'#493d50'}, design:{radius:26,scale:1.03,spacing:34,width:650,font:'cairo'} },
+  moon: { name:'🌙 Moon Fisher', desc:'هلال ونجوم وصنارة تسحب الكلام كلمة كلمة', colors:{bg:'#080f24',accent:'#d8c8ff',primary:'#79a7d8',text:'#f2efff'}, design:{radius:30,scale:1.04,spacing:32,width:690,font:'amiri'} }
 };
 
 let config = null;
@@ -454,6 +461,8 @@ async function loadFromGithub(){
 
 function renderAll(){
   if(!config) return;
+  ensureTemplateProfiles();
+  if(config.templateProfiles[config.theme]) loadProfile(config.theme);
   ensureThemeSettings(); syncLegacyThemeFields();
   $('title').value=config.title||'';
   $('subtitle').value=config.subtitle||'';
@@ -467,6 +476,7 @@ function renderAll(){
   $('fButton').value=f.button||'';
   $('fThanks').value=f.thanks||'';
   $('fEmpty').value=f.emptyError||'';
+  $('congratsText').value=config.congratsText || 'عقبال إمضتك في كتب الكتاب';
   $('password').value=config.password||'';
   $('whatsapp').value=config.whatsappNumber||'';
   $('speed').value=config.typingSpeed||160;
@@ -480,6 +490,7 @@ function renderAll(){
   renderThemeDesign();
   renderParagraphs();
   updateBgPreview();
+  validateCountdownInput();
 }
 
 function toDatetimeLocal(iso){
@@ -491,9 +502,23 @@ function toDatetimeLocal(iso){
 }
 function fromDatetimeLocal(val){
   if(!val) return '';
-  const d = new Date(val);
-  return isNaN(d.getTime()) ? '' : d.toISOString();
+  const m=String(val).match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/);
+  if(!m) return '';
+  const d=new Date(Number(m[1]),Number(m[2])-1,Number(m[3]),Number(m[4]),Number(m[5]),0,0);
+  return Number.isNaN(d.getTime()) ? '' : d.toISOString();
 }
+function validateCountdownInput(){
+  const box=$('cdValidation'), raw=$('cdTarget').value;
+  if(!box) return true;
+  if(!$('cdEnabled').checked){box.style.display='none';return true;}
+  if(!raw){box.style.display='block';box.className='status err';box.textContent='اختار تاريخ ووقت فتح الرسالة الأول.';return false;}
+  const iso=fromDatetimeLocal(raw), ms=iso?Date.parse(iso):NaN;
+  if(!Number.isFinite(ms)){box.style.display='block';box.className='status err';box.textContent='التاريخ أو الوقت غير صالح.';return false;}
+  if(ms<=Date.now()){box.style.display='block';box.className='status err';box.textContent='الموعد اللي اخترته فات بالفعل. اختار وقتًا في المستقبل.';return false;}
+  box.style.display='block';box.className='status ok';box.textContent='✓ العد التنازلي مضبوط — '+new Date(ms).toLocaleString('ar-EG');return true;
+}
+$('cdEnabled').addEventListener('change',validateCountdownInput);
+$('cdTarget').addEventListener('input',validateCountdownInput);
 
 function renderThemes(){
   const grid = $('themesGrid');
@@ -514,13 +539,58 @@ function renderThemes(){
     grid.appendChild(card);
   });
 }
+const PROFILE_FIELDS=['title','subtitle','continuePrompt','continueButton','continueEmptyError','final','congratsText','typingSpeed','paragraphs'];
+function profileSnapshotFromUI(){
+  const f=config.final||{};
+  return {
+    title:$('title').value.trim()||'رسالة', subtitle:$('subtitle').value.trim(),
+    continuePrompt:$('continuePrompt').value.trim(), continueButton:$('continueButton').value.trim(),
+    continueEmptyError:$('continueEmpty').value.trim(),
+    final:{title:$('fTitle').value.trim(),prompt:$('fPrompt').value.trim(),placeholder:$('fPlaceholder').value.trim(),button:$('fButton').value.trim(),thanks:$('fThanks').value.trim(),emptyError:$('fEmpty').value.trim()},
+    congratsText:$('congratsText').value.trim()||'عقبال إمضتك في كتب الكتاب',
+    typingSpeed:parseInt($('speed').value)||160,
+    paragraphs:(config.paragraphs||[]).map(x=>({...x}))
+  };
+}
+function ensureTemplateProfiles(){
+  if(!config.templateProfiles||typeof config.templateProfiles!=='object') config.templateProfiles={};
+  const base=()=>({title:config.title||'رسالة',subtitle:config.subtitle||'',continuePrompt:config.continuePrompt||'',continueButton:config.continueButton||'',continueEmptyError:config.continueEmptyError||'',final:{...(config.final||{})},congratsText:config.congratsText||'عقبال إمضتك في كتب الكتاب',typingSpeed:config.typingSpeed||160,paragraphs:(config.paragraphs||[]).map(x=>({...x}))});
+  const starters={
+    modern:['افتتاحية مختصرة وواضحة','حاجة مهمة عايز أقولها','الخاتمة'],
+    night:['رسالة من آخر الليل','تفصيلة عمري ما نسيتها','كلام نفسي أقوله','حاجة بتمنّاها','آخر سطر قبل النهاية'],
+    y2k:['HEY! بداية مختلفة','رسالة على التردد الخاص بينا','لقطة من الذاكرة','رسالة من المستقبل','سؤال سريع','THE END?'],
+    editorial:['افتتاحية العدد','الفصل الأول','الفصل الثاني','الخاتمة'],
+    scrapbook:['ذكرى أولى','تفصيلة صغيرة','حاجة بتضحكني','كلام من القلب','آخر قصاصة'],
+    moon:['رسالة تحت ضوء القمر','كلمة بتوصل من بعيد','آخر موجة']
+  };
+  Object.keys(THEMES).forEach(k=>{
+    if(!config.templateProfiles[k]){
+      const b=base();
+      if(k!==config.theme && starters[k]) b.paragraphs=starters[k].map(label=>({text:'',question:'',song:'',songName:'',label}));
+      config.templateProfiles[k]=b;
+    }
+  });
+}
+function storeActiveProfile(){
+  ensureTemplateProfiles();
+  const snap=profileSnapshotFromUI();
+  config.templateProfiles[config.theme]=snap;
+  PROFILE_FIELDS.forEach(k=>config[k]=snap[k]);
+}
+function loadProfile(key){
+  ensureTemplateProfiles();
+  const prof=config.templateProfiles[key];
+  if(!prof) return;
+  PROFILE_FIELDS.forEach(k=>{ if(prof[k]!==undefined) config[k]=prof[k]; });
+}
 function selectTheme(key){
-  if(!THEMES[key]) return;
-  syncLegacyThemeFields();
+  if(!THEMES[key] || key===config.theme) return;
+  storeActiveProfile();
   config.theme = key;
+  loadProfile(key);
   syncLegacyThemeFields();
-  renderThemes(); renderColors(); renderThemeDesign(); updateBgPreview();
-  showToast('🎨 تم فتح إعدادات قالب: ' + THEMES[key].name + ' — تعديلات القوالب الأخرى محفوظة');
+  renderAll();
+  showToast('🎨 تم فتح قالب مستقل: ' + THEMES[key].name + ' — محتواه ورسائله محفوظة لوحده');
 }
 function renderColors(){
   const c=activeThemeSettings().colors;
@@ -545,10 +615,14 @@ function renderThemeDesign(){
   $('themeRadius').value=d.radius; $('radiusValue').textContent=d.radius+'px';
   $('themeScale').value=Math.round(d.scale*100); $('scaleValue').textContent=Math.round(d.scale*100)+'%';
   $('themeSpacing').value=d.spacing; $('spacingValue').textContent=d.spacing+'px';
+  $('themeWidth').value=d.width||620; $('widthValue').textContent=(d.width||620)+'px';
+  $('themeFont').value=d.font||'cairo';
 }
 [['themeRadius','radius','radiusValue','px',1],['themeScale','scale','scaleValue','%',.01],['themeSpacing','spacing','spacingValue','px',1]].forEach(([id,key,label,suffix,mult])=>{
   $(id).addEventListener('input',()=>{const raw=Number($(id).value);setActiveThemeValue('design',key,raw*mult);$(label).textContent=(key==='scale'?raw:raw)+suffix;});
 });
+$('themeWidth').addEventListener('input',()=>{const v=Number($('themeWidth').value);setActiveThemeValue('design','width',v);$('widthValue').textContent=v+'px';});
+$('themeFont').addEventListener('change',()=>setActiveThemeValue('design','font',$('themeFont').value));
 $('resetThemeDesign').addEventListener('click',()=>{
   activeThemeSettings().design={...THEMES[config.theme].design}; renderThemeDesign();
   showToast('تمت استعادة تصميم هذا القالب فقط');
@@ -663,13 +737,17 @@ function collectConfig(){
   config.final.button=$('fButton').value.trim();
   config.final.thanks=$('fThanks').value.trim();
   config.final.emptyError=$('fEmpty').value.trim();
+  config.congratsText=$('congratsText').value.trim() || 'عقبال إمضتك في كتب الكتاب';
   config.password=$('password').value.trim();
   config.whatsappNumber=$('whatsapp').value.trim();
   config.typingSpeed=parseInt($('speed').value)||160;
 
   config.countdownEnabled = $('cdEnabled').checked;
+  if(config.countdownEnabled && !validateCountdownInput()) throw new Error('راجع إعدادات العد التنازلي قبل الحفظ.');
   config.countdownTarget = fromDatetimeLocal($('cdTarget').value);
   config.countdownMessage = $('cdMessage').value.trim();
+  ensureTemplateProfiles();
+  config.templateProfiles[config.theme]=profileSnapshotFromUI();
   return config;
 }
 
@@ -886,7 +964,7 @@ document.querySelectorAll('.tab').forEach(tab=>{
     config={
       title:'ساره علاء',subtitle:'رسالة من القلب',password:'ساره',backgroundImage:'',
       theme:'romantic',
-      countdownEnabled:false,countdownTarget:'',countdownMessage:'استنى شوية... الرسالة جاية 💗',
+      countdownEnabled:false,countdownTarget:'',countdownMessage:'استنى شوية... الرسالة جاية 💗',congratsText:'عقبال إمضتك في كتب الكتاب',
       colors:{...THEMES.romantic.colors},
       paragraphs:[{text:'',question:'',song:'',songName:''}],
       final:{title:'',prompt:'',placeholder:'',button:'',thanks:'',emptyError:''},
