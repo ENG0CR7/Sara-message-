@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚙️ لوحة التحكم</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#231f26;--gold:#c9b59c;--gold-l:#e2ceb5;--rose:#b8929e;--rose-d:#86606c;--text:#ede7e3;--dim:#b1aba7;--card:rgba(55,51,58,.88);--inp:rgba(65,61,68,.55);--inp-f:rgba(80,76,83,.75);--bd:rgba(201,181,156,.24);--inp-b:rgba(201,181,156,.28);--err:#e8a8b0;--ok:#8bc34a;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Cairo',sans-serif;background:#231f26;color:var(--text);min-height:100vh;background-image:linear-gradient(160deg,#2a262e 0%,#231f26 50%,#1a171d 100%);}
+.wrap{max-width:900px;margin:0 auto;padding:20px;}
+.panel{background:var(--card);backdrop-filter:blur(22px);border:1px solid var(--bd);border-radius:20px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.55);}
+.panel-head{padding:16px 20px;background:linear-gradient(135deg,rgba(134,96,108,.25),rgba(201,181,156,.05));border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center;gap:10px;}
+.panel-head h1{font-family:'Amiri',serif;font-size:1.4rem;color:var(--gold-l);}
+.tabs{display:flex;gap:4px;padding:8px 14px 0;border-bottom:1px solid rgba(201,181,156,.15);background:rgba(0,0,0,.2);overflow-x:auto;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{padding:9px 13px;border:none;background:transparent;color:var(--dim);font-family:inherit;font-size:.83rem;font-weight:600;cursor:pointer;border-radius:9px 9px 0 0;border-bottom:2px solid transparent;transition:.25s;white-space:nowrap;}
+.tab:hover{color:var(--gold-l);background:rgba(201,181,156,.06);}
+.tab.active{color:var(--gold-l);border-bottom-color:var(--gold);background:rgba(201,181,156,.1);}
+.body{padding:20px;overflow-y:auto;}
+.tab-c{display:none;}
+.tab-c.active{display:block;animation:fu .25s ease both;}
+@keyframes fu{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+.sec{margin-bottom:14px;}
+.sec label{display:block;font-size:.82rem;color:var(--gold-l);margin-bottom:6px;font-weight:600;}
+.sec input,.sec textarea{width:100%;font-family:inherit;font-size:.9rem;padding:10px 13px;border-radius:9px;border:1.5px solid var(--inp-b);background:var(--inp);color:var(--text);outline:none;transition:.25s;}
+.sec input:focus,.sec textarea:focus{border-color:var(--gold);background:var(--inp-f);box-shadow:0 0 0 3px rgba(201,181,156,.1);}
+.sec textarea{resize:vertical;min-height:70px;line-height:1.6;}
+.sec h3{font-family:'Amiri',serif;font-size:1.1rem;color:var(--gold);margin:18px 0 10px;padding-top:14px;border-top:1px solid rgba(201,181,156,.15);}
+.sec h3:first-child{margin-top:0;padding-top:0;border-top:none;}
+.para-card{background:rgba(201,181,156,.04);border:1px solid rgba(201,181,156,.15);border-radius:12px;padding:12px;margin-bottom:10px;}
+.para-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.para-num{font-family:'Amiri',serif;color:var(--gold-l);font-weight:700;font-size:1rem;}
+.remove-para{background:rgba(255,70,70,.15);border:1px solid rgba(255,70,70,.35);color:#ffb3b3;padding:4px 10px;border-radius:7px;cursor:pointer;font-family:inherit;font-size:.78rem;}
+.remove-para:hover{background:rgba(255,70,70,.3);}
+.para-ta{width:100%;font-family:inherit;font-size:.9rem;padding:9px 12px;border-radius:9px;border:1.5px solid var(--inp-b);background:var(--inp);color:var(--text);outline:none;resize:vertical;min-height:70px;line-height:1.6;}
+.para-ta:focus{border-color:var(--gold);background:var(--inp-f);}
+.add-btn{width:100%;padding:11px;border-radius:11px;border:2px dashed rgba(201,181,156,.4);background:rgba(201,181,156,.06);color:var(--gold-l);cursor:pointer;font-family:inherit;font-size:.92rem;font-weight:600;transition:.25s;margin-bottom:4px;}
+.add-btn:hover{background:rgba(201,181,156,.15);border-color:var(--gold);}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;}
+.btn{padding:10px 14px;border-radius:10px;border:none;cursor:pointer;font-family:inherit;font-size:.88rem;font-weight:600;transition:.25s;}
+.btn:hover{transform:translateY(-1px);}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+.btn-primary{background:linear-gradient(135deg,var(--rose-d),var(--rose));color:#fff;flex:1;min-width:130px;}
+.btn-gold{background:linear-gradient(135deg,#8a7a5a,var(--gold));color:#231f26;flex:1;min-width:130px;}
+.btn-ghost{background:var(--inp);border:1px solid var(--inp-b);color:var(--text);}
+.btn-danger{background:rgba(255,70,70,.15);border:1px solid rgba(255,70,70,.35);color:#ffb3b3;}
+.color-row{display:flex;align-items:center;gap:8px;}
+.color-row input[type=color]{width:54px;height:40px;border:1.5px solid var(--inp-b);border-radius:9px;background:var(--inp);cursor:pointer;padding:3px;flex-shrink:0;}
+.color-row input[type=text]{flex:1;font-family:monospace;font-size:.9rem;direction:ltr;text-align:center;letter-spacing:1px;min-width:0;}
+.hint{font-size:.72rem;color:var(--dim);margin-top:4px;}
+.toast{position:fixed;bottom:20px;right:20px;padding:12px 18px;background:linear-gradient(135deg,var(--rose-d),var(--rose));color:#fff;border-radius:11px;font-size:.88rem;z-index:999;opacity:0;transform:translateY(20px);transition:.3s;box-shadow:0 10px 30px rgba(134,96,108,.5);max-width:calc(100vw - 40px);}
+.toast.show{opacity:1;transform:translateY(0);}
+.status{padding:10px 14px;border-radius:9px;font-size:.86rem;margin-top:10px;text-align:center;}
+.status.info{background:rgba(201,181,156,.1);color:var(--gold-l);}
+.status.ok{background:rgba(139,195,74,.15);color:var(--ok);}
+.status.err{background:rgba(232,168,176,.15);color:var(--err);}
+.bg-preview{width:100%;height:120px;border-radius:11px;border:1.5px dashed rgba(201,181,156,.3);background:rgba(201,181,156,.04) center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:.83rem;margin-bottom:8px;}
+.bg-preview.has-img{border-style:solid;border-color:rgba(201,181,156,.4);}
+.small-btn{padding:6px 12px;border-radius:8px;border:1px solid var(--inp-b);background:var(--inp);color:var(--text);cursor:pointer;font-family:inherit;font-size:.8rem;}
+.small-btn:hover{background:rgba(201,181,156,.2);border-color:var(--gold);}
+
+/* Themes grid */
+.themes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:14px;}
+.theme-card{
+  border:2px solid rgba(201,181,156,.2);border-radius:14px;padding:14px;cursor:pointer;
+  transition:.25s;text-align:center;position:relative;overflow:hidden;
+}
+.theme-card:hover{transform:translateY(-2px);border-color:var(--gold);}
+.theme-card.selected{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,181,156,.2);}
+.theme-swatches{display:flex;justify-content:center;gap:5px;margin-bottom:8px;}
+.theme-swatches span{width:16px;height:16px;border-radius:50%;border:1px solid rgba(255,255,255,.25);}
+.theme-name{font-size:.86rem;font-weight:700;color:var(--text);margin-bottom:3px;}
+.theme-desc{font-size:.72rem;color:var(--dim);}
+
+/* Preview Modal */
+.preview-modal{
+  position:fixed;inset:0;background:rgba(10,8,14,.92);z-index:1000;
+  display:none;flex-direction:column;align-items:center;justify-content:center;padding:14px;
+}
+.preview-modal.show{display:flex;}
+.preview-top{
+  width:100%;max-width:1100px;display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:10px;gap:8px;flex-wrap:wrap;
+}
+.preview-top h3{font-family:'Amiri',serif;color:var(--gold-l);font-size:1.15rem;}
+.preview-controls{display:flex;gap:6px;align-items:center;}
+.preview-device-btn{padding:7px 12px;border-radius:8px;border:1px solid var(--inp-b);background:var(--inp);color:var(--text);cursor:pointer;font-family:inherit;font-size:.8rem;}
+.preview-device-btn.active{background:var(--gold);color:#231f26;font-weight:700;}
+.preview-stage{
+  width:100%;max-width:1100px;flex:1;display:flex;justify-content:center;align-items:stretch;
+  overflow:hidden;
+}
+.preview-frame-wrap{
+  width:100%;height:100%;background:#000;border-radius:14px;overflow:hidden;
+  border:1px solid var(--bd);box-shadow:0 20px 80px rgba(0,0,0,.7);transition:width .3s ease;
+}
+.preview-frame-wrap.mobile{width:390px;max-width:100%;height:780px;max-height:100%;border-radius:32px;border:6px solid #2a262e;}
+.preview-frame-wrap iframe{width:100%;height:100%;border:none;background:#231f26;}
+
+@media(max-width:520px){
+  .wrap{padding:10px;}
+  .body{padding:14px;}
+  .panel-head{padding:12px 14px;flex-wrap:wrap;}
+  .tab{padding:8px 11px;font-size:.78rem;}
+  .theme-card{min-width:0;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="panel">
+    <div class="panel-head">
+      <h1>⚙️ لوحة التحكم</h1>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="small-btn" id="openPreviewBtn">👁️ معاينة مباشرة</button>
+        <button class="small-btn" id="openLetterBtn">🔗 فتح الموقع</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="content">📝 المحتوى</button>
+      <button class="tab" data-tab="themes">🎨 الثيمات</button>
+      <button class="tab" data-tab="countdown">⏳ العد التنازلي</button>
+      <button class="tab" data-tab="design">🎨 التصميم والألوان</button>
+      <button class="tab" data-tab="final">💌 الأخيرة</button>
+      <button class="tab" data-tab="notify">🔔 الإشعارات</button>
+      <button class="tab" data-tab="settings">⚙️ الإعدادات</button>
+    </div>
+
+    <div class="body">
+      <!-- المحتوى -->
+      <div class="tab-c active" data-tab="content">
+        <div class="sec"><label>الاسم (العنوان الرئيسي):</label><input id="title" type="text"></div>
+        <div class="sec"><label>العنوان الفرعي:</label><input id="subtitle" type="text"></div>
+        <h3>📝 الفقرات والأسئلة</h3>
+        <div id="paragraphsList"></div>
+        <button class="add-btn" id="addPara">+ إضافة فقرة</button>
+        <h3>✍️ نصوص المتابعة</h3>
+        <div class="sec"><label>الرسالة قبل الحقل (لو مفيش سؤال):</label><input id="continuePrompt" type="text"></div>
+        <div class="sec"><label>نص زر المتابعة:</label><input id="continueButton" type="text"></div>
+        <div class="sec"><label>رسالة الخطأ (فاضي):</label><input id="continueEmpty" type="text"></div>
+      </div>
+
+      <!-- الثيمات -->
+      <div class="tab-c" data-tab="themes">
+        <h3>🎨 اختاري ثيم الرسالة</h3>
+        <div class="themes-grid" id="themesGrid"></div>
+        <div class="hint">💡 كل ثيم له ألوانه الأصلية المستقلة. لما تختار ثيم، ألوانه تتحط تلقائيًا في تاب "التصميم والألوان"، وتقدر تعدّلها براحتك فوقه.</div>
+      </div>
+
+      <!-- العد التنازلي -->
+      <div class="tab-c" data-tab="countdown">
+        <h3>⏳ إعدادات العد التنازلي</h3>
+        <div class="sec">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+            <input type="checkbox" id="cdEnabled" style="width:auto;transform:scale(1.2);">
+            تشغيل شاشة العد التنازلي قبل فتح الرسالة
+          </label>
+        </div>
+        <div class="sec"><label>تاريخ ووقت فتح الرسالة:</label><input id="cdTarget" type="datetime-local"></div>
+        <div class="sec"><label>رسالة تحت العد التنازلي:</label><input id="cdMessage" type="text" placeholder="استنى شوية... الرسالة جاية 💗"></div>
+        <div class="hint">💡 لما الوقت يخلص، الصفحة هتفتح تلقائيًا. لو الزائر فتح بعد الوقت، هيدخل على طول.</div>
+      </div>
+
+      <!-- التصميم والألوان -->
+      <div class="tab-c" data-tab="design">
+        <h3>🖼️ صورة الخلفية</h3>
+        <div class="sec">
+          <div class="bg-preview" id="bgPreview">لا توجد صورة</div>
+          <div class="btn-row">
+            <button class="btn btn-ghost" id="bgUploadBtn" style="flex:1;">📁 رفع صورة</button>
+            <button class="btn btn-ghost" id="bgUrlBtn" style="flex:1;">🔗 رابط URL</button>
+            <button class="btn btn-danger" id="bgRemoveBtn" style="display:none;">✕</button>
+          </div>
+          <input id="bgFile" type="file" accept="image/*" style="display:none;">
+          <div class="hint">💡 الصورة هتتضغط تلقائيًا (أقصى عرض 1200px)</div>
+        </div>
+
+        <h3>🎨 ألوان الثيم الحالي</h3>
+        <div class="hint" style="margin-bottom:10px;">تعديل الألوان هنا يخص الثيم المختار فقط، ويرجع لأصل الثيم لما تغيّر الثيم.</div>
+        <div class="sec"><label>🎨 لون الخلفية:</label>
+          <div class="color-row"><input id="cBg" type="color"><input id="cBgHex" type="text" maxlength="7"></div>
+        </div>
+        <div class="sec"><label>✨ لون التمييز:</label>
+          <div class="color-row"><input id="cAccent" type="color"><input id="cAccentHex" type="text" maxlength="7"></div>
+        </div>
+        <div class="sec"><label>🔘 اللون الأساسي:</label>
+          <div class="color-row"><input id="cPrimary" type="color"><input id="cPrimaryHex" type="text" maxlength="7"></div>
+        </div>
+        <div class="sec"><label>📝 لون النص:</label>
+          <div class="color-row"><input id="cText" type="color"><input id="cTextHex" type="text" maxlength="7"></div>
+        </div>
+        <button class="add-btn" id="resetColors">🔄 رجّع ألوان الثيم الأصلية</button>
+
+        <h3 style="margin-top:22px;">🧩 تفاصيل تصميم القالب الحالي</h3>
+        <div class="hint" style="margin-bottom:10px;">كل قالب له إعداداته الخاصة. أي تعديل هنا محفوظ لهذا القالب وحده، ومش هيغيّر باقي القوالب.</div>
+        <div class="sec"><label>استدارة الكارت: <b id="radiusValue">34px</b></label><input id="themeRadius" type="range" min="0" max="60" value="34"></div>
+        <div class="sec"><label>حجم الخط: <b id="scaleValue">100%</b></label><input id="themeScale" type="range" min="85" max="125" value="100"></div>
+        <div class="sec"><label>المساحات الداخلية: <b id="spacingValue">36px</b></label><input id="themeSpacing" type="range" min="18" max="52" value="36"></div>
+        <button class="add-btn" id="resetThemeDesign">↺ استعادة تصميم القالب الأصلي</button>
+      </div>
+
+      <!-- الأخيرة -->
+      <div class="tab-c" data-tab="final">
+        <h3>💌 الرسالة الأخيرة</h3>
+        <div class="sec"><label>العنوان:</label><input id="fTitle" type="text"></div>
+        <div class="sec"><label>النص:</label><input id="fPrompt" type="text"></div>
+        <div class="sec"><label>Placeholder:</label><input id="fPlaceholder" type="text"></div>
+        <div class="sec"><label>نص الزر:</label><input id="fButton" type="text"></div>
+        <div class="sec"><label>رسالة الشكر:</label><input id="fThanks" type="text"></div>
+        <div class="sec"><label>رسالة الخطأ (فاضي):</label><input id="fEmpty" type="text"></div>
+      </div>
+
+      <!-- الإشعارات -->
+      <div class="tab-c" data-tab="notify">
+        <h3>🔔 إرسال إشعار</h3>
+        <div class="sec"><label>عنوان الإشعار:</label><input id="nTitle" type="text" value="💌 رسالة جديدة"></div>
+        <div class="sec"><label>نص الإشعار:</label><textarea id="nBody" rows="3">فيه حاجة جديدة مستنياكي... افتحيها 💗</textarea></div>
+        <div class="sec"><label>رابط عند الضغط (اختياري):</label><input id="nUrl" type="text" placeholder="https://username.github.io/repo/" dir="ltr"></div>
+        <button class="add-btn" id="sendNotify">📤 إرسال الإشعار</button>
+        <div id="notifyStatus"></div>
+        <div class="hint" style="margin-top:14px;color:#ffb3b3;">⚠️ لازم تكون فتحت index.html ووافقت على الإشعارات، وملف OneSignalSDKWorker.js موجود على GitHub.</div>
+      </div>
+
+      <!-- الإعدادات -->
+      <div class="tab-c" data-tab="settings">
+        <h3>🔐 كلمة سر فتح الرسالة</h3>
+        <div class="sec"><label>كلمة السر:</label><input id="password" type="text" placeholder="ساره"></div>
+        <h3>⚙️ إعدادات عامة</h3>
+        <div class="sec"><label>رقم واتساب:</label><input id="whatsapp" type="text" placeholder="201234567890" dir="ltr"></div>
+        <div class="sec"><label>سرعة الكتابة (ms لكل حرف):</label><input id="speed" type="number" min="10" max="200"></div>
+        <h3>🔗 إعدادات GitHub</h3>
+        <div class="sec"><label>GitHub Username:</label><input id="ghOwner" type="text" placeholder="username" dir="ltr"></div>
+        <div class="sec"><label>Repository Name:</label><input id="ghRepo" type="text" placeholder="sara-message" dir="ltr"></div>
+        <div class="sec"><label>Path to index.html:</label><input id="ghPath" type="text" placeholder="index.html" dir="ltr"></div>
+        <div class="sec"><label>Personal Access Token:</label><input id="ghToken" type="password" placeholder="github_pat_..." dir="ltr"></div>
+        <div class="btn-row">
+          <button class="btn btn-ghost" id="testGithub">🔍 اختبار الاتصال</button>
+          <button class="btn btn-ghost" id="loadFromGithub">⬇️ تحميل من GitHub</button>
+        </div>
+        <div id="githubStatus"></div>
+      </div>
+
+      <div style="margin-top:20px;padding-top:16px;border-top:1px solid rgba(201,181,156,.15);display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-primary" id="saveGithub">🚀 حفظ على GitHub</button>
+        <button class="btn btn-gold" id="downloadLocal">💾 تنزيل ملف</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Live Preview Modal -->
+<div class="preview-modal" id="previewModal">
+  <div class="preview-top">
+    <h3>👁️ معاينة مباشرة (غير محفوظة)</h3>
+    <div class="preview-controls">
+      <button class="preview-device-btn active" data-device="desktop" id="devDesktop">💻 كمبيوتر</button>
+      <button class="preview-device-btn" data-device="mobile" id="devMobile">📱 موبايل</button>
+      <button class="small-btn" id="refreshPreview">🔄 تحديث</button>
+      <button class="small-btn" id="closePreview">✕ إغلاق</button>
+    </div>
+  </div>
+  <div class="preview-stage">
+    <div class="preview-frame-wrap" id="previewFrameWrap">
+      <iframe id="previewIframe" sandbox="allow-scripts allow-same-origin allow-popups"></iframe>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const ONESIGNAL_APP_ID = 'd8392420-8a42-46a9-a8c1-fb02640b0d49';
+const ONESIGNAL_REST_KEY = 'os_v2_app_3a4siiekijdktkgb7mbgicynjgep47hmxilewteppvby72spu55qsx6liymb6yubpwadm73tx4letfismq2lpvaqx6rzyes4mgzktpi';
+const GITHUB_API = 'https://api.github.com';
+
+const THEMES = {
+  romantic:  { name:'🌷 Soft Romance', desc:'ناعم ودافي — وردي هادي ورسالة قريبة للقلب', colors:{bg:'#fff1f4',accent:'#b85d78',primary:'#e7a7b8',text:'#492d37'}, design:{radius:34,scale:1.04,spacing:36} },
+  modern:    { name:'🤍 Clean Studio', desc:'نضيف وراقي — مساحات واسعة وتايبوغرافي واضح', colors:{bg:'#f4f3ef',accent:'#9b765e',primary:'#b9a18d',text:'#282725'}, design:{radius:18,scale:1,spacing:42} },
+  night:     { name:'🌌 Midnight', desc:'ليلي هادي — كحلي عميق ونجوم ولمسات ذهبية', colors:{bg:'#0b1224',accent:'#e9c978',primary:'#7185d8',text:'#edf1ff'}, design:{radius:22,scale:1.03,spacing:36} },
+  y2k:       { name:'🪩 Y2K Future', desc:'Gen Z جريء — كروم ونيون وتفاصيل لامعة', colors:{bg:'#17152b',accent:'#65f5dc',primary:'#c78bff',text:'#f7efff'}, design:{radius:30,scale:1.06,spacing:34} },
+  editorial: { name:'📰 The Editorial', desc:'ستايل مجلة — أبيض دافئ وعناوين قوية وتباين', colors:{bg:'#fffaf2',accent:'#ef654f',primary:'#252525',text:'#24211f'}, design:{radius:5,scale:1.05,spacing:44} },
+  scrapbook: { name:'🎀 Memory Board', desc:'كولاج شخصي — ستيكرز وورق وألوان باستيل', colors:{bg:'#f8edf2',accent:'#9879b5',primary:'#d99ab2',text:'#493d50'}, design:{radius:26,scale:1.03,spacing:34} }
+};
+
+let config = null;
+let currentSha = null;
+let draftBgBlob = null;
+let draftBgUrl = null;
+let cachedIndexHtml = null;
+let draftBgTheme = null;
+const THEME_KEYS = Object.keys(THEMES);
+function ensureThemeSettings(){
+  if(!THEMES[config.theme]) config.theme='romantic';
+  if(!config.themeSettings || typeof config.themeSettings !== 'object') config.themeSettings = {};
+  const migrateLegacy = config.themeSettingsVersion !== 1;
+  THEME_KEYS.forEach(key=>{
+    const old=config.themeSettings[key]||{};
+    config.themeSettings[key]={
+      colors:{...THEMES[key].colors,...(old.colors||{})},
+      backgroundImage: old.backgroundImage !== undefined ? old.backgroundImage : (config.theme===key ? (config.backgroundImage||'') : ''),
+      design:{...THEMES[key].design,...(old.design||{})}
+    };
+  });
+  // Migrate the old single-theme fields without losing the user's current edits.
+  const active=config.theme||'romantic';
+  if(migrateLegacy){
+    if(config.colors && config.themeSettings[active]) config.themeSettings[active].colors={...THEMES[active].colors,...config.colors};
+    if(config.backgroundImage && config.themeSettings[active]) config.themeSettings[active].backgroundImage=config.backgroundImage;
+    config.themeSettingsVersion=1;
+  }
+}
+function activeThemeSettings(){
+  ensureThemeSettings();
+  return config.themeSettings[config.theme] || (config.themeSettings[config.theme]={colors:{...THEMES.romantic.colors},backgroundImage:'',design:{...THEMES.romantic.design}});
+}
+function syncLegacyThemeFields(){
+  const t=activeThemeSettings();
+  config.colors={...t.colors};
+  config.backgroundImage=t.backgroundImage||'';
+}
+function setActiveThemeValue(group,key,value){
+  const t=activeThemeSettings();
+  if(group==='colors') t.colors[key]=value;
+  else if(group==='design') t.design[key]=value;
+  else if(group==='backgroundImage') t.backgroundImage=value;
+  syncLegacyThemeFields();
+}
+
+function $(id){return document.getElementById(id);}
+function showToast(msg){
+  const t=$('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2800);
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function isValidHex(v){return /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(v);}
+function normalizeHex(v){v=(v||'').trim();if(!v.startsWith('#'))v='#'+v;if(v.length===4&&isValidHex(v))return '#'+v[1]+v[1]+v[2]+v[2]+v[3]+v[3];return v;}
+function encodeBase64(str){return btoa(unescape(encodeURIComponent(str)));}
+function decodeBase64(str){return decodeURIComponent(escape(atob(str)));}
+
+function compressImage(file,maxWidth=1200,quality=0.82){
+  return new Promise((resolve,reject)=>{
+    const img=new Image();const url=URL.createObjectURL(file);
+    img.onload=()=>{
+      URL.revokeObjectURL(url);
+      let{width,height}=img;
+      if(width>maxWidth){height=Math.round((height*maxWidth)/width);width=maxWidth;}
+      const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+      canvas.getContext('2d').drawImage(img,0,0,width,height);
+      canvas.toBlob(blob=>{if(blob)resolve(blob);else reject(new Error('compress failed'));},'image/jpeg',quality);
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('load failed'));};
+    img.src=url;
+  });
+}
+function blobToBase64(blob){
+  return new Promise((res,rej)=>{const r=new FileReader();r.onloadend=()=>res(r.result);r.onerror=rej;r.readAsDataURL(blob);});
+}
+
+function getGithubConfig(){
+  return {
+    owner: $('ghOwner').value.trim(),
+    repo: $('ghRepo').value.trim(),
+    path: $('ghPath').value.trim() || 'index.html',
+    token: $('ghToken').value.trim()
+  };
+}
+function saveGithubConfigLocal(){
+  const c = getGithubConfig();
+  try { localStorage.setItem('adminGithubConfig', JSON.stringify(c)); } catch(e){}
+}
+function loadGithubConfigLocal(){
+  try {
+    const c = JSON.parse(localStorage.getItem('adminGithubConfig')||'null');
+    if (c){ $('ghOwner').value=c.owner||''; $('ghRepo').value=c.repo||''; $('ghPath').value=c.path||'index.html'; $('ghToken').value=c.token||''; }
+  } catch(e){}
+}
+
+async function ghGet(){
+  const {owner,repo,path,token}=getGithubConfig();
+  if(!owner||!repo||!token) throw new Error('لازم تملأ إعدادات GitHub أولاً');
+  const url=`${GITHUB_API}/repos/${owner}/${repo}/contents/${path}?t=${Date.now()}`;
+  const res=await fetch(url,{headers:{'Authorization':`token ${token}`,'Accept':'application/vnd.github.v3+json'}});
+  if(res.status===404) throw new Error('الملف مش موجود على GitHub');
+  if(res.status===401) throw new Error('التوكن غلط أو منتهي');
+  if(!res.ok) throw new Error('فشل الاتصال بـ GitHub: '+res.status);
+  const data=await res.json();
+  if(!data.content || data.encoding !== 'base64') throw new Error('الملف كبير أو غير مدعوم عبر GitHub API');
+  const content=decodeBase64(data.content.replace(/\n/g,''));
+  currentSha = data.sha;
+  cachedIndexHtml = content;
+  return {content, sha: data.sha};
+}
+
+async function ghPut(newContent, message){
+  const {owner,repo,path,token}=getGithubConfig();
+  if(!owner||!repo||!token) throw new Error('لازم تملأ إعدادات GitHub أولاً');
+  if(!currentSha) throw new Error('لازم تحمّل الملف من GitHub أولاً');
+  const url=`${GITHUB_API}/repos/${owner}/${repo}/contents/${path}`;
+  const res=await fetch(url,{
+    method:'PUT',
+    headers:{'Authorization':`token ${token}`,'Content-Type':'application/json','Accept':'application/vnd.github.v3+json'},
+    body:JSON.stringify({message:message||'تحديث الرسالة',content:encodeBase64(newContent),sha:currentSha})
+  });
+  if(res.status===409){
+    await ghGet();
+    return ghPut(newContent, message);
+  }
+  if(!res.ok){
+    const txt=await res.text();
+    throw new Error('فشل الحفظ: '+res.status+' '+txt.slice(0,200));
+  }
+  const data=await res.json();
+  currentSha=data.content.sha;
+  cachedIndexHtml=newContent;
+  return data;
+}
+
+function parseConfigFromHtml(html){
+  const startIdx=html.indexOf('/* __CONFIG_START__ */');
+  const endIdx=html.indexOf('/* __CONFIG_END__ */');
+  if(startIdx===-1||endIdx===-1) throw new Error('علامات __CONFIG_START__ مش موجودة');
+  const block=html.slice(startIdx,endIdx);
+  const jsonStart=block.indexOf('{');
+  const jsonEnd=block.lastIndexOf('}');
+  if(jsonStart===-1||jsonEnd===-1) throw new Error('JSON مش موجود');
+  return JSON.parse(block.slice(jsonStart,jsonEnd+1));
+}
+
+function buildHtmlWithConfig(html, cfg){
+  const jsonStr=JSON.stringify(cfg).replace(/<\//g,'<\\/');
+  const newBlock=`/* __CONFIG_START__ */\nconst DEFAULT_CONFIG = ${jsonStr};\n/* __CONFIG_END__ */`;
+  return html.replace(/\/\* __CONFIG_START__ \*\/[\s\S]*?\/\* __CONFIG_END__ \*\//, ()=>newBlock);
+}
+
+async function loadFromGithub(){
+  const st=$('githubStatus');
+  st.innerHTML='<div class="status info">⏳ جاري التحميل...</div>';
+  try{
+    const {content}=await ghGet();
+    config=parseConfigFromHtml(content);
+    config.theme = config.theme || 'romantic';
+    ensureThemeSettings(); syncLegacyThemeFields();
+    try{ localStorage.setItem('adminCurrentConfig',JSON.stringify(config)); }catch(e){}
+    renderAll();
+    st.innerHTML='<div class="status ok">✅ تم التحميل من GitHub</div>';
+    showToast('✅ تم تحميل الإعدادات');
+  } catch(e){
+    st.innerHTML='<div class="status err">⚠️ '+escapeHtml(e.message)+'</div>';
+  }
+}
+
+function renderAll(){
+  if(!config) return;
+  ensureThemeSettings(); syncLegacyThemeFields();
+  $('title').value=config.title||'';
+  $('subtitle').value=config.subtitle||'';
+  $('continuePrompt').value=config.continuePrompt||'';
+  $('continueButton').value=config.continueButton||'';
+  $('continueEmpty').value=config.continueEmptyError||'';
+  const f=config.final||{};
+  $('fTitle').value=f.title||'';
+  $('fPrompt').value=f.prompt||'';
+  $('fPlaceholder').value=f.placeholder||'';
+  $('fButton').value=f.button||'';
+  $('fThanks').value=f.thanks||'';
+  $('fEmpty').value=f.emptyError||'';
+  $('password').value=config.password||'';
+  $('whatsapp').value=config.whatsappNumber||'';
+  $('speed').value=config.typingSpeed||160;
+
+  $('cdEnabled').checked = !!config.countdownEnabled;
+  $('cdMessage').value = config.countdownMessage || '';
+  $('cdTarget').value = toDatetimeLocal(config.countdownTarget || '');
+
+  renderThemes();
+  renderColors();
+  renderThemeDesign();
+  renderParagraphs();
+  updateBgPreview();
+}
+
+function toDatetimeLocal(iso){
+  if(!iso) return '';
+  const d = new Date(iso);
+  if(isNaN(d.getTime())) return '';
+  const pad=n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+function fromDatetimeLocal(val){
+  if(!val) return '';
+  const d = new Date(val);
+  return isNaN(d.getTime()) ? '' : d.toISOString();
+}
+
+function renderThemes(){
+  const grid = $('themesGrid');
+  grid.innerHTML = '';
+  const active = config.theme || 'romantic';
+  Object.entries(THEMES).forEach(([key, t]) => {
+    const card = document.createElement('div');
+    card.className = 'theme-card' + (key === active ? ' selected' : '');
+    const palette=(config.themeSettings&&config.themeSettings[key]&&config.themeSettings[key].colors)||t.colors;
+    card.style.background = palette.bg;
+    card.innerHTML = `
+      <div class="theme-swatches">
+        <span style="background:${palette.bg}"></span><span style="background:${palette.accent}"></span>
+        <span style="background:${palette.primary}"></span><span style="background:${palette.text}"></span>
+      </div><div class="theme-name" style="color:${palette.text}">${escapeHtml(t.name)}</div>
+      <div class="theme-desc" style="color:${palette.text};opacity:.75">${escapeHtml(t.desc)}</div>`;
+    card.addEventListener('click', () => selectTheme(key));
+    grid.appendChild(card);
+  });
+}
+function selectTheme(key){
+  if(!THEMES[key]) return;
+  syncLegacyThemeFields();
+  config.theme = key;
+  syncLegacyThemeFields();
+  renderThemes(); renderColors(); renderThemeDesign(); updateBgPreview();
+  showToast('🎨 تم فتح إعدادات قالب: ' + THEMES[key].name + ' — تعديلات القوالب الأخرى محفوظة');
+}
+function renderColors(){
+  const c=activeThemeSettings().colors;
+  ['bg','accent','primary','text'].forEach(k=>{
+    const id={bg:'cBg',accent:'cAccent',primary:'cPrimary',text:'cText'}[k];
+    const hex={bg:'cBgHex',accent:'cAccentHex',primary:'cPrimaryHex',text:'cTextHex'}[k];
+    $(id).value=normalizeHex(c[k]); $(hex).value=normalizeHex(c[k]);
+  });
+}
+function bindColor(colorId,hexId,key){
+  $(colorId).addEventListener('input',()=>{setActiveThemeValue('colors',key,$(colorId).value);$(hexId).value=$(colorId).value;});
+  $(hexId).addEventListener('input',()=>{const v=normalizeHex($(hexId).value);if(isValidHex(v)){setActiveThemeValue('colors',key,v);$(colorId).value=v;}});
+}
+bindColor('cBg','cBgHex','bg'); bindColor('cAccent','cAccentHex','accent');
+bindColor('cPrimary','cPrimaryHex','primary'); bindColor('cText','cTextHex','text');
+$('resetColors').addEventListener('click',()=>{
+  activeThemeSettings().colors={...THEMES[config.theme].colors}; syncLegacyThemeFields(); renderColors();
+  showToast('تمت استعادة ألوان هذا القالب فقط');
+});
+function renderThemeDesign(){
+  const d=activeThemeSettings().design;
+  $('themeRadius').value=d.radius; $('radiusValue').textContent=d.radius+'px';
+  $('themeScale').value=Math.round(d.scale*100); $('scaleValue').textContent=Math.round(d.scale*100)+'%';
+  $('themeSpacing').value=d.spacing; $('spacingValue').textContent=d.spacing+'px';
+}
+[['themeRadius','radius','radiusValue','px',1],['themeScale','scale','scaleValue','%',.01],['themeSpacing','spacing','spacingValue','px',1]].forEach(([id,key,label,suffix,mult])=>{
+  $(id).addEventListener('input',()=>{const raw=Number($(id).value);setActiveThemeValue('design',key,raw*mult);$(label).textContent=(key==='scale'?raw:raw)+suffix;});
+});
+$('resetThemeDesign').addEventListener('click',()=>{
+  activeThemeSettings().design={...THEMES[config.theme].design}; renderThemeDesign();
+  showToast('تمت استعادة تصميم هذا القالب فقط');
+});
+
+
+function updateBgPreview(){
+  const preview=$('bgPreview');
+  const removeBtn=$('bgRemoveBtn');
+  let url='';
+  if(draftBgUrl && draftBgTheme===config.theme) url=draftBgUrl;
+  else if(activeThemeSettings().backgroundImage) url=activeThemeSettings().backgroundImage;
+  if(url){
+    preview.style.backgroundImage=`url("${url}")`;
+    preview.textContent='';preview.classList.add('has-img');
+    removeBtn.style.display='inline-block';
+  } else {
+    preview.style.backgroundImage='';
+    preview.textContent='لا توجد صورة';preview.classList.remove('has-img');
+    removeBtn.style.display='none';
+  }
+}
+$('bgUploadBtn').addEventListener('click',()=>$('bgFile').click());
+$('bgFile').addEventListener('change',async()=>{
+  const file=$('bgFile').files[0];
+  if(!file) return;
+  if(!file.type.startsWith('image/')){showToast('لازم صورة');$('bgFile').value='';return;}
+  try{
+    showToast('⏳ جاري الضغط...');
+    const blob=await compressImage(file);
+    draftBgBlob=blob; draftBgTheme=config.theme;
+    if(draftBgUrl)URL.revokeObjectURL(draftBgUrl);
+    draftBgUrl=URL.createObjectURL(blob);
+    updateBgPreview();
+    showToast(`✅ تم (${Math.round(blob.size/1024)}KB)`);
+  } catch(e){showToast('⚠️ فشل الرفع');}
+  $('bgFile').value='';
+});
+$('bgUrlBtn').addEventListener('click',()=>{
+  const savedBg=activeThemeSettings().backgroundImage||'';
+  const current=savedBg&&!savedBg.startsWith('data:')?savedBg:'';
+  const url=prompt('حط رابط الصورة:',current);
+  if(url!==null){
+    setActiveThemeValue('backgroundImage',null,url.trim()||'');
+    draftBgBlob=null; draftBgTheme=null;
+    if(draftBgUrl){URL.revokeObjectURL(draftBgUrl);draftBgUrl=null;}
+    updateBgPreview();
+  }
+});
+$('bgRemoveBtn').addEventListener('click',()=>{
+  setActiveThemeValue('backgroundImage',null,'');draftBgBlob=null;draftBgTheme=null;
+  if(draftBgUrl){URL.revokeObjectURL(draftBgUrl);draftBgUrl=null;}
+  updateBgPreview();
+});
+
+function renderParagraphs(){
+  const list=$('paragraphsList');list.innerHTML='';
+  (config.paragraphs||[]).forEach((p,i)=>list.appendChild(makeParaCard(p,i)));
+}
+function makeParaCard(p,i){
+  const card=document.createElement('div');card.className='para-card';
+  const h=document.createElement('div');h.className='para-h';
+  h.innerHTML=`<span class="para-num">فقرة ${i+1}</span>`;
+  const rm=document.createElement('button');rm.className='remove-para';rm.textContent='🗑️';
+  rm.addEventListener('click',()=>{
+    if(config.paragraphs.length<=1){showToast('لازم فقرة واحدة');return;}
+    config.paragraphs.splice(i,1);renderParagraphs();
+  });
+  h.appendChild(rm);card.appendChild(h);
+
+  const l1=document.createElement('label');l1.style.cssText='display:block;font-size:.8rem;color:var(--gold-l);margin-bottom:4px;font-weight:600;';
+  l1.textContent='📝 نص الفقرة:';
+  card.appendChild(l1);
+  const ta=document.createElement('textarea');ta.className='para-ta';ta.value=p.text||'';
+  ta.addEventListener('input',()=>p.text=ta.value);
+  card.appendChild(ta);
+
+  const l2=document.createElement('label');l2.style.cssText='display:block;font-size:.8rem;color:var(--gold-l);margin:8px 0 4px;font-weight:600;';
+  l2.textContent='❓ سؤال (اختياري):';
+  card.appendChild(l2);
+  const qi=document.createElement('input');qi.type='text';qi.className='para-ta';qi.style.minHeight='auto';
+  qi.value=p.question||'';qi.placeholder='سؤال ليها بعد الفقرة';
+  qi.addEventListener('input',()=>p.question=qi.value);
+  card.appendChild(qi);
+
+  const l3=document.createElement('label');l3.style.cssText='display:block;font-size:.8rem;color:var(--gold-l);margin:8px 0 4px;font-weight:600;';
+  l3.textContent='🎵 رابط الأغنية (MP3):';
+  card.appendChild(l3);
+  const si=document.createElement('input');si.type='text';si.className='para-ta';si.style.minHeight='auto';
+  si.value=p.song||'';si.placeholder='https://...mp3';si.dir='ltr';
+  si.addEventListener('input',()=>p.song=si.value);
+  card.appendChild(si);
+
+  return card;
+}
+$('addPara').addEventListener('click',()=>{
+  config.paragraphs.push({text:'',question:'',song:'',songName:''});
+  renderParagraphs();
+});
+
+function collectConfig(){
+  ensureThemeSettings();
+  config.title=$('title').value.trim()||'رسالة';
+  config.subtitle=$('subtitle').value.trim();
+  config.continuePrompt=$('continuePrompt').value.trim();
+  config.continueButton=$('continueButton').value.trim();
+  config.continueEmptyError=$('continueEmpty').value.trim();
+  config.final=config.final||{};
+  config.final.title=$('fTitle').value.trim();
+  config.final.prompt=$('fPrompt').value.trim();
+  config.final.placeholder=$('fPlaceholder').value.trim();
+  config.final.button=$('fButton').value.trim();
+  config.final.thanks=$('fThanks').value.trim();
+  config.final.emptyError=$('fEmpty').value.trim();
+  config.password=$('password').value.trim();
+  config.whatsappNumber=$('whatsapp').value.trim();
+  config.typingSpeed=parseInt($('speed').value)||160;
+
+  config.countdownEnabled = $('cdEnabled').checked;
+  config.countdownTarget = fromDatetimeLocal($('cdTarget').value);
+  config.countdownMessage = $('cdMessage').value.trim();
+  return config;
+}
+
+/* ========== المعاينة المباشرة ========== */
+async function getIndexHtmlBase(){
+  if(cachedIndexHtml) return cachedIndexHtml;
+  try{
+    const res = await fetch('./index.html?t=' + Date.now());
+    if(res.ok){
+      const txt = await res.text();
+      if(txt.includes('__CONFIG_START__')){ cachedIndexHtml = txt; return txt; }
+    }
+  }catch(e){}
+  try{
+    const {content} = await ghGet();
+    return content;
+  }catch(e){
+    throw new Error('مش قادر أجيب index.html للمعاينة. ارفع الملفين مع بعض أو حمّل من GitHub أولاً.');
+  }
+}
+
+async function buildPreviewHtml(){
+  collectConfig();
+  const cfg = JSON.parse(JSON.stringify(config));
+  if(draftBgBlob){
+    const bgTheme=draftBgTheme||cfg.theme;
+    cfg.themeSettings=cfg.themeSettings||{};
+    cfg.themeSettings[bgTheme]=cfg.themeSettings[bgTheme]||{};
+    cfg.themeSettings[bgTheme].backgroundImage=await blobToBase64(draftBgBlob);
+    if(bgTheme===cfg.theme) cfg.backgroundImage=cfg.themeSettings[bgTheme].backgroundImage;
+  }
+  let baseHtml = await getIndexHtmlBase();
+  let html = buildHtmlWithConfig(baseHtml, cfg);
+  html = html.replace('<head>', '<head>\n<script>window.__PREVIEW_MODE__ = true;<\/script>');
+  return html;
+}
+
+async function refreshPreview(){
+  const iframe = $('previewIframe');
+  try{
+    showToast('⏳ جاري تجهيز المعاينة...');
+    const html = await buildPreviewHtml();
+    iframe.srcdoc = html;
+  }catch(e){
+    showToast('⚠️ ' + e.message);
+  }
+}
+
+$('openPreviewBtn').addEventListener('click', async () => {
+  $('previewModal').classList.add('show');
+  await refreshPreview();
+});
+$('closePreview').addEventListener('click', () => {
+  $('previewModal').classList.remove('show');
+  $('previewIframe').srcdoc = '';
+});
+$('refreshPreview').addEventListener('click', refreshPreview);
+
+$('devDesktop').addEventListener('click', () => {
+  $('previewFrameWrap').classList.remove('mobile');
+  $('devDesktop').classList.add('active');
+  $('devMobile').classList.remove('active');
+});
+$('devMobile').addEventListener('click', () => {
+  $('previewFrameWrap').classList.add('mobile');
+  $('devMobile').classList.add('active');
+  $('devDesktop').classList.remove('active');
+});
+
+/* ========== الحفظ والتنزيل ========== */
+async function saveToGithub(){
+  const btn=$('saveGithub');const orig=btn.textContent;
+  btn.textContent='⏳ جاري الحفظ...';btn.disabled=true;
+  try{
+    collectConfig();
+    if(draftBgBlob){
+      const bgTheme=draftBgTheme||config.theme;
+      config.themeSettings[bgTheme].backgroundImage=await blobToBase64(draftBgBlob);
+      if(bgTheme===config.theme) syncLegacyThemeFields();
+      draftBgBlob=null; draftBgTheme=null;
+      if(draftBgUrl){URL.revokeObjectURL(draftBgUrl);draftBgUrl=null;}
+    }
+    const {content}=await ghGet();
+    const newHtml=buildHtmlWithConfig(content, config);
+    await ghPut(newHtml, 'تحديث الرسالة من لوحة التحكم');
+    saveGithubConfigLocal();
+    try{localStorage.setItem('adminCurrentConfig',JSON.stringify(config));}catch(e){}
+    showToast('✅ تم الحفظ! GitHub Pages هيحدّث خلال 1-2 دقيقة');
+    $('githubStatus').innerHTML='<div class="status ok">✅ تم الحفظ على GitHub — استنى 1-2 دقيقة وبعدين افتح رابط الرسالة</div>';
+  } catch(e){
+    showToast('⚠️ '+e.message);
+    $('githubStatus').innerHTML='<div class="status err">⚠️ '+escapeHtml(e.message)+'</div>';
+  } finally {
+    btn.textContent=orig;btn.disabled=false;
+  }
+}
+
+async function downloadLocal(){
+  const btn=$('downloadLocal');const orig=btn.textContent;
+  btn.textContent='⏳...';btn.disabled=true;
+  try{
+    collectConfig();
+    if(draftBgBlob){
+      const bgTheme=draftBgTheme||config.theme;
+      config.themeSettings[bgTheme].backgroundImage=await blobToBase64(draftBgBlob);
+      if(bgTheme===config.theme) syncLegacyThemeFields();
+      draftBgBlob=null; draftBgTheme=null;
+      if(draftBgUrl){URL.revokeObjectURL(draftBgUrl);draftBgUrl=null;}
+    }
+    let html;
+    try{ html=(await ghGet()).content; }
+    catch(e){
+      try {
+        const res = await fetch('./index.html?t=' + Date.now());
+        if(res.ok && (await res.clone().text()).includes('__CONFIG_START__')) html = await res.text();
+      } catch(err){}
+      if(!html){
+        alert('محتاج تحمّل index.html من GitHub أولاً أو يكون الملفين في نفس المجلد.');
+        return;
+      }
+    }
+    const newHtml=buildHtmlWithConfig(html, config);
+    const blob=new Blob([newHtml],{type:'text/html;charset=utf-8'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download='index.html';
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    showToast('✅ تم التنزيل — ارفع الملف على GitHub');
+  } catch(e){showToast('⚠️ '+e.message);}
+  finally{btn.textContent=orig;btn.disabled=false;}
+}
+
+/* ========== الإشعارات ========== */
+async function sendNotification(){
+  const title=$('nTitle').value.trim();
+  const body=$('nBody').value.trim();
+  const url=$('nUrl').value.trim();
+  if(!title||!body){showToast('لازم عنوان ونص');return;}
+  const btn=$('sendNotify');const orig=btn.textContent;
+  btn.textContent='⏳ جاري الإرسال...';btn.disabled=true;
+  $('notifyStatus').innerHTML='';
+  try{
+    const payload={
+      app_id: ONESIGNAL_APP_ID,
+      included_segments:['Subscribed Users'],
+      headings:{ar:title,en:title},
+      contents:{ar:body,en:body}
+    };
+    if(url) payload.url=url;
+    const res=await fetch('https://api.onesignal.com/notifications',{
+      method:'POST',
+      headers:{'Authorization':`Key ${ONESIGNAL_REST_KEY}`,'Content-Type':'application/json'},
+      body:JSON.stringify(payload)
+    });
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok){
+      let errMsg=data.errors?JSON.stringify(data.errors):('فشل: '+res.status);
+      throw new Error(errMsg);
+    }
+    $('notifyStatus').innerHTML='<div class="status ok">✅ تم الإرسال! الإشعار هيوصل للمشتركين</div>';
+    showToast('✅ تم إرسال الإشعار');
+  } catch(e){
+    $('notifyStatus').innerHTML='<div class="status err">⚠️ '+escapeHtml(e.message)+'</div>';
+  } finally{btn.textContent=orig;btn.disabled=false;}
+}
+
+$('saveGithub').addEventListener('click',saveToGithub);
+$('downloadLocal').addEventListener('click',downloadLocal);
+$('sendNotify').addEventListener('click',sendNotification);
+
+$('testGithub').addEventListener('click',async()=>{
+  const st=$('githubStatus');
+  st.innerHTML='<div class="status info">⏳ جاري الاختبار...</div>';
+  try{
+    const {content}=await ghGet();
+    st.innerHTML='<div class="status ok">✅ الاتصال شغال — حجم الملف: '+Math.round(content.length/1024)+'KB</div>';
+    saveGithubConfigLocal();
+  } catch(e){
+    st.innerHTML='<div class="status err">⚠️ '+escapeHtml(e.message)+'</div>';
+  }
+});
+
+$('loadFromGithub').addEventListener('click',loadFromGithub);
+
+$('openLetterBtn').addEventListener('click',()=>{
+  const {owner,repo}=getGithubConfig();
+  if(owner&&repo){ window.open(`https://${owner}.github.io/${repo}/`,'_blank'); }
+  else { showToast('املأ إعدادات GitHub أولاً'); }
+});
+
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.addEventListener('click',()=>{
+    const name=tab.dataset.tab;
+    document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===name));
+    document.querySelectorAll('.tab-c').forEach(c=>c.classList.toggle('active',c.dataset.tab===name));
+  });
+});
+
+(async function init(){
+  loadGithubConfigLocal();
+  try{
+    const cached=JSON.parse(localStorage.getItem('adminCurrentConfig')||'null');
+    if(cached&&cached.title){
+      config=cached;
+      config.theme = config.theme || 'romantic';
+      renderAll();
+      showToast('📋 تم تحميل آخر نسخة من الكاش');
+    }
+  } catch(e){}
+  const gh=getGithubConfig();
+  if(gh.owner&&gh.repo&&gh.token){
+    await loadFromGithub();
+  } else if(!config){
+    config={
+      title:'ساره علاء',subtitle:'رسالة من القلب',password:'ساره',backgroundImage:'',
+      theme:'romantic',
+      countdownEnabled:false,countdownTarget:'',countdownMessage:'استنى شوية... الرسالة جاية 💗',
+      colors:{...THEMES.romantic.colors},
+      paragraphs:[{text:'',question:'',song:'',songName:''}],
+      final:{title:'',prompt:'',placeholder:'',button:'',thanks:'',emptyError:''},
+      continuePrompt:'',continueButton:'',continueEmptyError:'',typingSpeed:160,whatsappNumber:''
+    };
+    renderAll();
+  }
+})();
+</script>
+</body>
+</html>
