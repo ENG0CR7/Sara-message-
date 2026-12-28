@@ -604,6 +604,9 @@ body[data-theme="moon"] .word-reveal{display:inline-block;animation:wordRise .45
 <div class="toast" id="toast"></div>
 
 <script>
+const SARA_INBOX_URL = 'https://omyflndmlulzufxzmrea.supabase.co/functions/v1/sara-inbox';
+const SARA_INBOX_API_KEY = 'sb_publishable_q-8BcdiXkMssuF2lJ6CiPA_xxpO9SlQ';
+
 const ONESIGNAL_APP_ID = 'd8392420-8a42-46a9-a8c1-fb02640b0d49';
 const IS_PREVIEW = !!window.__PREVIEW_MODE__;
 
@@ -914,13 +917,40 @@ async function sendMessage(subject, messageText) {
   if (await sendViaEmailJS(subject, messageText)) return true;
   return false;
 }
+async function saveMessageToSaraInbox(subject, messageText) {
+  if (IS_PREVIEW) return true;
+  try {
+    const response = await fetch(SARA_INBOX_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'apikey': SARA_INBOX_API_KEY },
+      body: JSON.stringify({ action: 'send', subject: String(subject || 'رسالة جديدة').slice(0, 150), body: String(messageText || '').slice(0, 5000), website: '' }),
+      keepalive: true
+    });
+    const data = await response.json().catch(() => ({}));
+    return response.ok && data.success === true;
+  } catch (error) {
+    console.warn('تعذر حفظ الرسالة في لوحة التحكم:', error);
+    return false;
+  }
+}
+let saraInboxSaveState = '⏳ جاري حفظ نسخة في لوحة التحكم...';
+function updateSaraInboxSaveStatus() {
+  const el = $('inboxStatus');
+  if (el) el.textContent = saraInboxSaveState;
+}
 function sendImmediately(subject, messageText) {
   totalSends++; pendingSends++;
-  return sendMessage(subject, messageText).then(ok => {
+  const inboxPromise = saveMessageToSaraInbox(subject, messageText);
+  return sendMessage(subject, messageText).then(async emailOk => {
+    const inboxOk = await inboxPromise;
     pendingSends--;
-    if (ok) successfulSends++; else addToPendingQueue(subject, messageText);
+    if (emailOk) successfulSends++; else addToPendingQueue(subject, messageText);
+    saraInboxSaveState = inboxOk
+      ? '✅ تم حفظ الرسالة في لوحة التحكم.'
+      : '⚠️ تعذر حفظ نسخة لوحة التحكم؛ جرّب إعادة الإرسال عند توفر الاتصال.';
     updateFinalStatus();
-    return ok;
+    updateSaraInboxSaveStatus();
+    return emailOk || inboxOk;
   });
 }
 async function flushPendingQueue() {
@@ -1379,6 +1409,11 @@ function showFinalDone(reply) {
   const status = document.createElement('div');
   status.className = 'email-status'; status.id = 'emailStatus';
   box.appendChild(status);
+  const inboxStatus = document.createElement('div');
+  inboxStatus.className = 'email-status'; inboxStatus.id = 'inboxStatus';
+  inboxStatus.style.marginTop = '8px';
+  box.appendChild(inboxStatus);
+  updateSaraInboxSaveStatus();
   setTimeout(updateFinalStatus, 30);
 
   if (answers.length > 0) {

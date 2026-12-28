@@ -126,6 +126,7 @@ body{font-family:'Cairo',sans-serif;background:#231f26;color:var(--text);min-hei
       <button class="tab" data-tab="design">🎨 التصميم والألوان</button>
       <button class="tab" data-tab="final">💌 الأخيرة</button>
       <button class="tab" data-tab="notify">🔔 الإشعارات</button>
+      <button class="tab" data-tab="inbox">📩 رسائل سارة</button>
       <button class="tab" data-tab="settings">⚙️ الإعدادات</button>
     </div>
 
@@ -230,6 +231,19 @@ body{font-family:'Cairo',sans-serif;background:#231f26;color:var(--text);min-hei
         <div class="hint" style="margin-top:14px;color:#ffb3b3;">⚠️ لازم تكون فتحت index.html ووافقت على الإشعارات، وملف OneSignalSDKWorker.js موجود على GitHub.</div>
       </div>
 
+      <!-- رسائل سارة -->
+      <div class="tab-c" data-tab="inbox">
+        <h3>📩 رسائل سارة</h3>
+        <div class="hint" style="margin-bottom:12px">الرسائل التي يتم إرسالها من صفحة الموقع ستظهر هنا تلقائيًا بعد حفظها في قاعدة البيانات.</div>
+        <div class="sec"><label>مفتاح دخول لوحة الرسائل:</label><input id="saraInboxAdminKey" type="password" autocomplete="off" placeholder="الصق مفتاح لوحة الرسائل هنا" dir="ltr"></div>
+        <div class="btn-row" style="margin-bottom:12px">
+          <button class="btn btn-primary" id="loadSaraInbox">📥 عرض الرسائل</button>
+          <button class="btn btn-ghost" id="refreshSaraInbox">🔄 تحديث</button>
+        </div>
+        <div id="saraInboxStatus" class="status info">أدخل مفتاح لوحة الرسائل لعرض الرسائل.</div>
+        <div id="saraInboxList" style="margin-top:14px"></div>
+      </div>
+
       <!-- الإعدادات -->
       <div class="tab-c" data-tab="settings">
         <h3>🔐 كلمة سر فتح الرسالة</h3>
@@ -278,8 +292,10 @@ body{font-family:'Cairo',sans-serif;background:#231f26;color:var(--text);min-hei
 <div class="toast" id="toast"></div>
 
 <script>
+const SARA_INBOX_URL = 'https://omyflndmlulzufxzmrea.supabase.co/functions/v1/sara-inbox';
+const SARA_INBOX_API_KEY = 'sb_publishable_q-8BcdiXkMssuF2lJ6CiPA_xxpO9SlQ';
+
 const ONESIGNAL_APP_ID = 'd8392420-8a42-46a9-a8c1-fb02640b0d49';
-const ONESIGNAL_REST_KEY = 'os_v2_app_3a4siiekijdktkgb7mbgicynjgep47hmxilewteppvby72spu55qsx6liymb6yubpwadm73tx4letfismq2lpvaqx6rzyes4mgzktpi';
 const GITHUB_API = 'https://api.github.com';
 
 const THEMES = {
@@ -882,37 +898,68 @@ async function downloadLocal(){
 
 /* ========== الإشعارات ========== */
 async function sendNotification(){
-  const title=$('nTitle').value.trim();
-  const body=$('nBody').value.trim();
-  const url=$('nUrl').value.trim();
-  if(!title||!body){showToast('لازم عنوان ونص');return;}
-  const btn=$('sendNotify');const orig=btn.textContent;
-  btn.textContent='⏳ جاري الإرسال...';btn.disabled=true;
-  $('notifyStatus').innerHTML='';
-  try{
-    const payload={
-      app_id: ONESIGNAL_APP_ID,
-      included_segments:['Subscribed Users'],
-      headings:{ar:title,en:title},
-      contents:{ar:body,en:body}
-    };
-    if(url) payload.url=url;
-    const res=await fetch('https://api.onesignal.com/notifications',{
-      method:'POST',
-      headers:{'Authorization':`Key ${ONESIGNAL_REST_KEY}`,'Content-Type':'application/json'},
-      body:JSON.stringify(payload)
-    });
-    const data=await res.json().catch(()=>({}));
-    if(!res.ok){
-      let errMsg=data.errors?JSON.stringify(data.errors):('فشل: '+res.status);
-      throw new Error(errMsg);
-    }
-    $('notifyStatus').innerHTML='<div class="status ok">✅ تم الإرسال! الإشعار هيوصل للمشتركين</div>';
-    showToast('✅ تم إرسال الإشعار');
-  } catch(e){
-    $('notifyStatus').innerHTML='<div class="status err">⚠️ '+escapeHtml(e.message)+'</div>';
-  } finally{btn.textContent=orig;btn.disabled=false;}
+  $('notifyStatus').innerHTML='<div class="status err">تم إيقاف الإرسال المباشر مؤقتًا لحماية حساب الإشعارات؛ كان مفتاح الخدمة موجودًا داخل ملف HTML عام. يلزم تدوير المفتاح قبل إعادة تفعيل الإشعارات.</div>';
 }
+
+
+
+/* ========== صندوق رسائل سارة ========== */
+function getSaraInboxAdminKey(){
+  const input=$('saraInboxAdminKey');
+  const entered=input ? input.value.trim() : '';
+  if(entered){ try{localStorage.setItem('saraInboxAdminKey',entered);}catch(e){} return entered; }
+  try{return localStorage.getItem('saraInboxAdminKey')||'';}catch(e){return '';}
+}
+function setSaraInboxStatus(message, type='info'){
+  const el=$('saraInboxStatus');
+  if(el){el.className='status '+type;el.textContent=message;}
+}
+async function saraInboxRequest(payload){
+  const token=getSaraInboxAdminKey();
+  if(!token) throw new Error('أدخل مفتاح لوحة الرسائل أولًا.');
+  const response=await fetch(SARA_INBOX_URL,{
+    method:'POST',
+    headers:{'Content-Type':'application/json','apikey':SARA_INBOX_API_KEY,'x-admin-token':token},
+    body:JSON.stringify(payload)
+  });
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok || !data.success) throw new Error(data.error || 'تعذر الاتصال بصندوق الرسائل.');
+  return data;
+}
+function renderSaraInbox(messages){
+  const list=$('saraInboxList');
+  if(!list)return;
+  if(!messages.length){list.innerHTML='<div class="para-card">لا توجد رسائل محفوظة حتى الآن.</div>';return;}
+  list.innerHTML=messages.map(m=>{
+    const date=new Date(m.created_at);
+    const dateText=Number.isNaN(date.getTime())?'تاريخ غير معروف':date.toLocaleString('ar-EG');
+    return `<article class="para-card" style="border-color:${m.is_read?'rgba(201,181,156,.15)':'rgba(201,181,156,.5)'}">
+      <div class="para-h"><span class="para-num">${escapeHtml(m.subject||'رسالة جديدة')}</span><span class="hint">${escapeHtml(dateText)}</span></div>
+      <div style="white-space:pre-wrap;line-height:1.8;overflow-wrap:anywhere">${escapeHtml(m.body||'')}</div>
+      <div class="btn-row" style="margin-top:10px;align-items:center"><span class="hint">${m.is_read?'تمت مراجعتها':'جديدة'}</span>${m.is_read?'':`<button class="small-btn" data-inbox-read="${escapeHtml(m.id)}">✓ تحديد كمقروءة</button>`}</div>
+    </article>`;
+  }).join('');
+  list.querySelectorAll('[data-inbox-read]').forEach(btn=>btn.addEventListener('click',async()=>{
+    btn.disabled=true;
+    try{await saraInboxRequest({action:'mark_read',id:btn.dataset.inboxRead});await loadSaraInbox();}
+    catch(e){setSaraInboxStatus(e.message,'err');btn.disabled=false;}
+  }));
+}
+async function loadSaraInbox(){
+  const input=$('saraInboxAdminKey');
+  if(input && !input.value.trim()){
+    try{input.value=localStorage.getItem('saraInboxAdminKey')||'';}catch(e){}
+  }
+  setSaraInboxStatus('⏳ جاري تحميل الرسائل...','info');
+  try{
+    const data=await saraInboxRequest({action:'list'});
+    renderSaraInbox(data.messages||[]);
+    setSaraInboxStatus(`تم تحميل ${(data.messages||[]).length} رسالة.`,'ok');
+  }catch(e){setSaraInboxStatus(e.message,'err');}
+}
+$('loadSaraInbox').addEventListener('click',loadSaraInbox);
+$('refreshSaraInbox').addEventListener('click',loadSaraInbox);
+try{const savedInboxKey=localStorage.getItem('saraInboxAdminKey');if(savedInboxKey)$('saraInboxAdminKey').value=savedInboxKey;}catch(e){}
 
 $('saveGithub').addEventListener('click',saveToGithub);
 $('downloadLocal').addEventListener('click',downloadLocal);
