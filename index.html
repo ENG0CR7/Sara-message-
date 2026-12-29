@@ -1171,8 +1171,7 @@ function renderPasswordScreen() {
     if (val === config.password) {
       btn.disabled = true;
       requestNotifications();
-      if (passwordStage === 0) showCongratsScreen();
-      else { passwordPassed = true; hasStarted = true; renderApp(); }
+      passwordPassed = true; hasStarted = true; renderApp();
     } else {
       err.textContent = 'كلمة السر غلط 🥺'; err.classList.add('show');
       input.value = ''; input.focus();
