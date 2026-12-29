@@ -228,7 +228,7 @@ body{font-family:'Cairo',sans-serif;background:#231f26;color:var(--text);min-hei
         <div class="sec"><label>رابط عند الضغط (اختياري):</label><input id="nUrl" type="text" placeholder="https://username.github.io/repo/" dir="ltr"></div>
         <button class="add-btn" id="sendNotify">📤 إرسال الإشعار</button>
         <div id="notifyStatus"></div>
-        <div class="hint" style="margin-top:14px;color:#ffb3b3;">⚠️ لازم تكون فتحت index.html ووافقت على الإشعارات، وملف OneSignalSDKWorker.js موجود على GitHub.</div>
+        <div class="hint" style="margin-top:14px;">الإرسال بيمشي عن طريق GitHub Actions: الصفحة بتحفظ notify.json في الريبو، والـ workflow بيبعته لـ OneSignal بمفتاح محفوظ في أسرار الريبو (مش في الملفات). لازم تكون مالي إعدادات GitHub فوق في تبويب GitHub. ومحتاج تكون فتحت index.html ووافقت على الإشعارات عشان تبقى مشترك.</div>
       </div>
 
       <!-- رسائل سارة -->
@@ -295,7 +295,7 @@ body{font-family:'Cairo',sans-serif;background:#231f26;color:var(--text);min-hei
 const SARA_INBOX_URL = 'https://omyflndmlulzufxzmrea.supabase.co/functions/v1/sara-inbox';
 const SARA_INBOX_API_KEY = 'sb_publishable_q-8BcdiXkMssuF2lJ6CiPA_xxpO9SlQ';
 
-const ONESIGNAL_APP_ID = 'd8392420-8a42-46a9-a8c1-fb02640b0d49';
+const ONESIGNAL_APP_ID = '7ac5fc0e-f323-4143-90c7-470630c9a52a';
 const GITHUB_API = 'https://api.github.com';
 
 const THEMES = {
@@ -898,9 +898,30 @@ async function downloadLocal(){
 
 /* ========== الإشعارات ========== */
 async function sendNotification(){
-  $('notifyStatus').innerHTML='<div class="status err">تم إيقاف الإرسال المباشر مؤقتًا لحماية حساب الإشعارات؛ كان مفتاح الخدمة موجودًا داخل ملف HTML عام. يلزم تدوير المفتاح قبل إعادة تفعيل الإشعارات.</div>';
+  const st=$('notifyStatus');
+  const title=$('nTitle').value.trim()||'💌 رسالة جديدة';
+  const body=$('nBody').value.trim();
+  const url=$('nUrl').value.trim();
+  if(!body){st.innerHTML='<div class="status err">اكتب نص الإشعار الأول.</div>';return;}
+  const cfg=getGithubConfig();
+  if(!cfg.owner||!cfg.repo||!cfg.token){st.innerHTML='<div class="status err">لازم تملأ إعدادات GitHub (المالك، الريبو، التوكن) في تبويب GitHub الأول، لأن الإرسال بيمشي عن طريق GitHub Actions.</div>';return;}
+  st.innerHTML='<div class="status info">⏳ جاري الإرسال...</div>';
+  try{
+    const path='notify.json';
+    let sha=null;
+    const g=await fetch(`${GITHUB_API}/repos/${cfg.owner}/${cfg.repo}/contents/${path}?t=${Date.now()}`,{headers:{'Authorization':`token ${cfg.token}`,'Accept':'application/vnd.github.v3+json'}});
+    if(g.ok){const d=await g.json();sha=d.sha;}
+    const payload={title:title,body:body,url:url,ts:new Date().toISOString()};
+    const res=await fetch(`${GITHUB_API}/repos/${cfg.owner}/${cfg.repo}/contents/${path}`,{
+      method:'PUT',
+      headers:{'Authorization':`token ${cfg.token}`,'Content-Type':'application/json','Accept':'application/vnd.github.v3+json'},
+      body:JSON.stringify({message:'إشعار: '+title,content:encodeBase64(JSON.stringify(payload,null,2)),sha:sha})
+    });
+    if(res.status===401||res.status===403) throw new Error('التوكن مش مسموح له يكتب في الريبو ('+res.status+').');
+    if(!res.ok){const t=await res.text();throw new Error('فشل الإرسال: '+res.status+' '+t.slice(0,160));}
+    st.innerHTML='<div class="status ok">✅ اتبعت. الإشعار بيوصل في خلال دقيقة تقريبًا لو فيه مشتركين.</div>';
+  }catch(e){st.innerHTML='<div class="status err">⚠️ '+e.message+'</div>';}
 }
-
 
 
 /* ========== صندوق رسائل سارة ========== */
