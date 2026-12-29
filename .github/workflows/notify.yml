@@ -29,7 +29,7 @@ jobs:
               raise SystemExit('notify.json has no body')
           payload = {
               'app_id': os.environ['ONESIGNAL_APP_ID'],
-              'included_segments': ['Subscribed Users'],
+              'included_segments': ['Total Users'],
               'headings': {'en': title, 'ar': title},
               'contents': {'en': body, 'ar': body},
           }
@@ -42,5 +42,14 @@ jobs:
                        'Authorization': 'Key ' + os.environ['ONESIGNAL_REST_KEY']},
           )
           with urllib.request.urlopen(req) as resp:
-              print(resp.status, resp.read().decode('utf-8'))
+              status = resp.status
+              raw = resp.read().decode('utf-8')
+          print(status, raw)
+          result = json.loads(raw)
+          errors = result.get('errors') or []
+          if errors:
+              raise SystemExit('OneSignal refused: ' + '; '.join(errors))
+          if not result.get('id'):
+              raise SystemExit('OneSignal returned no notification id: ' + raw)
+          print('sent notification', result['id'], 'recipients', result.get('recipients'))
           PY
