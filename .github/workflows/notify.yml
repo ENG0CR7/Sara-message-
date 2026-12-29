@@ -1,0 +1,46 @@
+name: send-notification
+
+on:
+  push:
+    paths:
+      - notify.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Send push via OneSignal
+        env:
+          ONESIGNAL_REST_KEY: ${{ secrets.ONESIGNAL_REST_KEY }}
+          ONESIGNAL_APP_ID: 7ac5fc0e-f323-4143-90c7-470630c9a52a
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          cfg = json.load(open('notify.json', encoding='utf-8'))
+          title = (cfg.get('title') or 'رسالة جديدة').strip()
+          body = (cfg.get('body') or '').strip()
+          url = (cfg.get('url') or '').strip()
+          if not body:
+              raise SystemExit('notify.json has no body')
+          payload = {
+              'app_id': os.environ['ONESIGNAL_APP_ID'],
+              'included_segments': ['Subscribed Users'],
+              'headings': {'en': title, 'ar': title},
+              'contents': {'en': body, 'ar': body},
+          }
+          if url:
+              payload['url'] = url
+          req = urllib.request.Request(
+              'https://api.onesignal.com/notifications',
+              data=json.dumps(payload).encode('utf-8'),
+              headers={'Content-Type': 'application/json',
+                       'Authorization': 'Key ' + os.environ['ONESIGNAL_REST_KEY']},
+          )
+          with urllib.request.urlopen(req) as resp:
+              print(resp.status, resp.read().decode('utf-8'))
+          PY
